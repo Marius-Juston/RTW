@@ -17,33 +17,33 @@ public class NaiveContractionLB {
     public int lb;
     public Minor obs;
 
-    public NaiveContractionLB(final Graph g) {
+    public NaiveContractionLB(Graph g) {
         this.g = g;
-        if (t0 == 0L) {
+        if (0L == NaiveContractionLB.t0) {
             t0 = System.currentTimeMillis();
         }
         g.edgeArray();
     }
 
 
-    private static boolean isFeasible(final Graph h, final int k, final Set<XBitSet> minSeps) {
-        final SemiPID spid = new SemiPID(h, k, minSeps, false);
+    private static boolean isFeasible(Graph h, int k, Set<XBitSet> minSeps) {
+        SemiPID spid = new SemiPID(h, k, minSeps, false);
         return spid.isFeasible();
     }
 
-    private static int widthOf(final Graph h) {
+    private static int widthOf(Graph h) {
         return SemiPID.decompose(h).width;
     }
 
-    private static Set<XBitSet> minSeps(final Graph h, final int k) {
-        final MinSepsGenerator msg = new MinSepsGenerator(h, k);
+    private static Set<XBitSet> minSeps(Graph h, int k) {
+        MinSepsGenerator msg = new MinSepsGenerator(h, k);
         msg.generate();
         return msg.minSeps;
     }
 
-    private static Set<Edge> filterEdges(final Iterable<? extends Edge> edges, final Minor minor) {
-        final Set<Edge> result = new HashSet<>();
-        for (final Edge e : edges) {
+    private static Set<Edge> filterEdges(Iterable<? extends Edge> edges, Minor minor) {
+        Set<Edge> result = new HashSet<>();
+        for (Edge e : edges) {
             if (minor.map[e.u] != minor.map[e.v]) {
                 result.add(e);
             }
@@ -51,16 +51,16 @@ public class NaiveContractionLB {
         return result;
     }
 
-    private static Edge bestCont(final Iterable<? extends Edge> availables, final Minor minor) {
-        final Graph h = minor.getGraph();
+    private static Edge bestCont(Iterable<? extends Edge> availables, Minor minor) {
+        Graph h = minor.getGraph();
         Edge best = null;
         EdgeValue valueBest = null;
-        for (final Edge e : availables) {
-            final Edge f = convertEdge(e, minor);
-            final EdgeValue ev = new EdgeValue(f, h);
+        for (Edge e : availables) {
+            Edge f = convertEdge(e, minor);
+            EdgeValue ev = new EdgeValue(f, h);
             ev.evaluate();
-            if (valueBest == null ||
-                    ev.compareTo(valueBest) < 0) {
+            if (null == valueBest ||
+                    0 > ev.compareTo(valueBest)) {
                 best = e;
                 valueBest = ev;
             }
@@ -68,18 +68,18 @@ public class NaiveContractionLB {
         return best;
     }
 
-    private static Edge convertEdge(final Edge e, final Minor minor) {
+    private static Edge convertEdge(Edge e, Minor minor) {
         return new Edge(minor.map[e.u], minor.map[e.v], minor.m);
     }
 
     public void lowerBound() {
         Set<Edge> availables = new HashSet<>(g.edgeList());
-        final Minor[] minor = new Minor[g.n + 1];
+        Minor[] minor = new Minor[g.n + 1];
         minor[g.n] = new Minor(g);
         Graph h = g;
         int n = g.n;
         while (n > h.minDegree() << 1) {
-            final Edge e = bestCont(availables, minor[n]);
+            Edge e = bestCont(availables, minor[n]);
             minor[n - 1] = minor[n].contract(minor[n].map[e.u], minor[n].map[e.v]);
             availables = filterEdges(availables, minor[n - 1]);
             h = minor[n - 1].getGraph();
@@ -92,18 +92,18 @@ public class NaiveContractionLB {
             n++;
             h = minor[n].getGraph();
             Set<XBitSet> minSeps = minSeps(h, lb);
-            if (minSeps.size() > BUDGET_LB) {
+            if (BUDGET_LB < minSeps.size()) {
                 break;
             }
             while (!isFeasible(h, lb, minSeps)) {
                 lb++;
                 minSeps = minSeps(h, lb);
-                if (minSeps.size() > BUDGET_LB) {
+                if (BUDGET_LB < minSeps.size()) {
                     break;
                 }
             }
         }
-        final MinimalObstruction mo = new MinimalObstruction(h, lb - 1);
+        MinimalObstruction mo = new MinimalObstruction(h, lb - 1);
         obs = mo.minimal().composeWith(minor[n]);
     }
 
@@ -115,12 +115,12 @@ public class NaiveContractionLB {
         int nMiss2;
         int deg2;
 
-        EdgeValue(final Edge edge, final Graph h) {
+        EdgeValue(Edge edge, Graph h) {
             this.edge = edge;
             this.h = h;
         }
 
-        static int compare(final int nMiss1, final int deg1, final int nMiss2, final int deg2) {
+        static int compare(int nMiss1, int deg1, int nMiss2, int deg2) {
             if (nMiss1 * deg2 == nMiss2 * deg1) {
                 return deg1 - deg2;
             } else {
@@ -128,22 +128,22 @@ public class NaiveContractionLB {
             }
         }
 
-        static int nMissings(final int u, final int v, final Graph h) {
+        static int nMissings(int u, int v, Graph h) {
             int count = 0;
-            final XBitSet nb = h.neighborSet[u].removeBit(v);
-            for (int w = nb.nextSetBit(0); w >= 0; w = nb.nextSetBit(w + 1)) {
+            XBitSet nb = h.neighborSet[u].removeBit(v);
+            for (int w = nb.nextSetBit(0); 0 <= w; w = nb.nextSetBit(w + 1)) {
                 count += nb.subtract(h.neighborSet[w]).cardinality() - 1;
             }
-            assert count % 2 == 0;
+
             return count / 2;
         }
 
         void evaluate() {
-            final int du = h.neighborSet[edge.u].cardinality();
-            final int dv = h.neighborSet[edge.v].cardinality();
-            final int mu = nMissings(edge.u, edge.v, h);
-            final int mv = nMissings(edge.v, edge.u, h);
-            if (compare(mu, du, mv, dv) < 0) {
+            int du = h.neighborSet[edge.u].cardinality();
+            int dv = h.neighborSet[edge.v].cardinality();
+            int mu = nMissings(edge.u, edge.v, h);
+            int mv = nMissings(edge.v, edge.u, h);
+            if (0 > EdgeValue.compare(mu, du, mv, dv)) {
                 deg1 = du;
                 nMiss1 = mu;
                 deg2 = dv;
@@ -157,9 +157,9 @@ public class NaiveContractionLB {
         }
 
         @Override
-        public int compareTo(final EdgeValue ev) {
-            final int c = compare(nMiss1, deg1, ev.nMiss1, ev.deg1);
-            if (c != 0) {
+        public int compareTo(EdgeValue ev) {
+            int c = compare(nMiss1, deg1, ev.nMiss1, ev.deg1);
+            if (0 != c) {
                 return c;
             } else {
                 return compare(nMiss2, deg2, ev.nMiss2, ev.deg2);
@@ -168,7 +168,7 @@ public class NaiveContractionLB {
 
         @Override
         public boolean equals(Object o) {
-            return o instanceof EdgeValue && compareTo((EdgeValue) o) == 0;
+            return o instanceof EdgeValue && 0 == this.compareTo((EdgeValue) o);
         }
     }
 }

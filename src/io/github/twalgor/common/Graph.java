@@ -60,7 +60,7 @@ public class Graph {
      *
      * @param n the number of vertices
      */
-    public Graph(final int n) {
+    public Graph(int n) {
         this.n = n;
         neighborSet = new XBitSet[n];
         for (int i = 0; i < n; i++) {
@@ -80,29 +80,29 @@ public class Graph {
      *
      * @return the resulting {@code Graph} object; null if the reading fails
      */
-    public static Graph readGraph(final File file) {
+    public static Graph readGraph(File file) {
         try {
-            final BufferedReader br = new BufferedReader(new FileReader(file));
+            BufferedReader br = new BufferedReader(new FileReader(file));
             String line = br.readLine();
-            while (!line.isEmpty() && (int) line.charAt(0) == (int) 'c') {
+            while (!line.isEmpty() && 'c' == line.charAt(0)) {
                 line = br.readLine();
             }
-            if (!line.isEmpty() && (int) line.charAt(0) == (int) 'p') {
+            if (!line.isEmpty() && 'p' == line.charAt(0)) {
                 String[] s = line.split(" ");
                 if (!"tw".equals(s[1])) {
                     throw new RuntimeException("!!Not treewidth instance");
                 }
-                final int n = Integer.parseInt(s[2]);
-                final int m = Integer.parseInt(s[3]);
-                final Graph g = new Graph(n);
+                int n = Integer.parseInt(s[2]);
+                int m = Integer.parseInt(s[3]);
+                Graph g = new Graph(n);
 
                 for (int i = 0; i < m; i++) {
                     do {
                         line = br.readLine();
                     } while (line.startsWith("c"));
                     s = line.split(" ");
-                    final int u = Integer.parseInt(s[0]);
-                    final int v = Integer.parseInt(s[1]);
+                    int u = Integer.parseInt(s[0]);
+                    int v = Integer.parseInt(s[1]);
                     g.addEdge(u - 1, v - 1);
                 }
                 return g;
@@ -112,7 +112,7 @@ public class Graph {
 
         } catch (FileNotFoundException e) {
             throw new RuntimeException(e);
-        } catch (final IOException e) {
+        } catch (IOException e) {
             e.printStackTrace();
         }
         return null;
@@ -125,7 +125,7 @@ public class Graph {
      * @param nb the neighbor set
      */
 
-    public void setNeighbors(final int v, final XBitSet nb) {
+    public void setNeighbors(int v, XBitSet nb) {
         neighborSet[v] = nb;
     }
 
@@ -137,7 +137,7 @@ public class Graph {
      * @param u vertex (one end of the edge)
      * @param v vertex (the other end of the edge)
      */
-    public void addEdge(final int u, final int v) {
+    public void addEdge(int u, int v) {
         neighborSet[u].set(v);
         neighborSet[v].set(u);
     }
@@ -149,7 +149,7 @@ public class Graph {
      * @param u vertex (one end of the edge)
      * @param v vertex (the other end of the edge)
      */
-    public void removeEdge(final int u, final int v) {
+    public void removeEdge(int u, int v) {
         neighborSet[u].clear(v);
         neighborSet[v].clear(u);
     }
@@ -184,13 +184,13 @@ public class Graph {
      *             graph g.
      *
      */
-    public void inheritEdges(final Graph g, final int[] conv, final int[] inv) {
+    public void inheritEdges(Graph g, int[] conv, int[] inv) {
         for (int v = 0; v < n; v++) {
-            final int x = inv[v];
-            for (int y = g.neighborSet[x].nextSetBit(0); y >= 0;
+            int x = inv[v];
+            for (int y = g.neighborSet[x].nextSetBit(0); 0 <= y;
                  y = g.neighborSet[x].nextSetBit(y + 1)) {
-                final int u = conv[y];
-                if (u >= 0) {
+                int u = conv[y];
+                if (0 <= u) {
                     addEdge(u, v);
                 }
             }
@@ -206,7 +206,7 @@ public class Graph {
      * @return {@code true} if {@code u} is adjcent to {@code v};
      * {@code false} otherwise
      */
-    public boolean areAdjacent(final int u, final int v) {
+    public boolean areAdjacent(int u, int v) {
         return neighborSet[u].get(v);
     }
 
@@ -218,12 +218,12 @@ public class Graph {
      * @return the minimum degree
      */
     public int minDegree() {
-        if (n == 0) {
+        if (0 == this.n) {
             return 0;
         }
         int min = neighborSet[0].cardinality();
         for (int v = 0; v < n; v++) {
-            final int d = neighborSet[v].cardinality();
+            int d = neighborSet[v].cardinality();
             if (d < min) min = d;
         }
         return min;
@@ -236,9 +236,9 @@ public class Graph {
      * @return an {@code XBitSet} representing the neighbor set of
      * the given vertex set
      */
-    public XBitSet neighborSet(final XBitSet set) {
-        final XBitSet result = new XBitSet(n);
-        for (int v = set.nextSetBit(0); v >= 0;
+    public XBitSet neighborSet(XBitSet set) {
+        XBitSet result = new XBitSet(n);
+        for (int v = set.nextSetBit(0); 0 <= v;
              v = set.nextSetBit(v + 1)) {
             result.or(neighborSet[v]);
         }
@@ -256,17 +256,17 @@ public class Graph {
      * @param fulls     ArrayList in which to save full components
      * @param nonFulls  ArrayList in which to save non-full compnents
      */
-    public void listComponents(final XBitSet vertices, final XBitSet separator,
-                               final Collection<? super XBitSet> fulls, final Collection<? super XBitSet> nonFulls) {
-        final XBitSet rest = (XBitSet) vertices.clone();
-        for (int v = rest.nextSetBit(0); v >= 0;
+    public void listComponents(XBitSet vertices, XBitSet separator,
+                               Collection<? super XBitSet> fulls, Collection<? super XBitSet> nonFulls) {
+        XBitSet rest = (XBitSet) vertices.clone();
+        for (int v = rest.nextSetBit(0); 0 <= v;
              v = rest.nextSetBit(v + 1)) {
-            final XBitSet c = (XBitSet) neighborSet[v].clone();
+            XBitSet c = (XBitSet) neighborSet[v].clone();
             XBitSet toBeScanned = c.subtract(separator);
             c.set(v);
             while (!toBeScanned.isEmpty()) {
-                final XBitSet save = (XBitSet) c.clone();
-                for (int w = toBeScanned.nextSetBit(0); w >= 0;
+                XBitSet save = (XBitSet) c.clone();
+                for (int w = toBeScanned.nextSetBit(0); 0 <= w;
                      w = toBeScanned.nextSetBit(w + 1)) {
                     c.or(neighborSet[w]);
                 }
@@ -294,16 +294,16 @@ public class Graph {
      */
     public ArrayList<XBitSet> componentsOf(XBitSet vs) {
         vs = (XBitSet) vs.clone();
-        final ArrayList<XBitSet> result = new ArrayList<>();
+        ArrayList<XBitSet> result = new ArrayList<>();
 
-        for (int v = vs.nextSetBit(0); v >= 0;
+        for (int v = vs.nextSetBit(0); 0 <= v;
              v = vs.nextSetBit(v + 1)) {
-            final XBitSet c = (XBitSet) neighborSet[v].clone();
+            XBitSet c = (XBitSet) neighborSet[v].clone();
             XBitSet toBeScanned = c.intersectWith(vs);
             c.set(v);
             while (!toBeScanned.isEmpty()) {
-                final XBitSet save = (XBitSet) c.clone();
-                for (int w = toBeScanned.nextSetBit(0); w >= 0;
+                XBitSet save = (XBitSet) c.clone();
+                for (int w = toBeScanned.nextSetBit(0); 0 <= w;
                      w = toBeScanned.nextSetBit(w + 1)) {
                     c.or(neighborSet[w]);
                 }
@@ -327,17 +327,17 @@ public class Graph {
      * @return the arrayList of connected components,
      * the vertex set of each component represented by a {@code XBitSet}
      */
-    public ArrayList<XBitSet> separatedComponents(final XBitSet separator) {
-        final ArrayList<XBitSet> result = new ArrayList<>();
-        final XBitSet rest = all.subtract(separator);
-        for (int v = rest.nextSetBit(0); v >= 0;
+    public ArrayList<XBitSet> separatedComponents(XBitSet separator) {
+        ArrayList<XBitSet> result = new ArrayList<>();
+        XBitSet rest = all.subtract(separator);
+        for (int v = rest.nextSetBit(0); 0 <= v;
              v = rest.nextSetBit(v + 1)) {
-            final XBitSet c = (XBitSet) neighborSet[v].clone();
+            XBitSet c = (XBitSet) neighborSet[v].clone();
             XBitSet toBeScanned = c.subtract(separator);
             c.set(v);
             while (!toBeScanned.isEmpty()) {
-                final XBitSet save = (XBitSet) c.clone();
-                for (int w = toBeScanned.nextSetBit(0); w >= 0;
+                XBitSet save = (XBitSet) c.clone();
+                for (int w = toBeScanned.nextSetBit(0); 0 <= w;
                      w = toBeScanned.nextSetBit(w + 1)) {
                     c.or(neighborSet[w]);
                 }
@@ -358,17 +358,17 @@ public class Graph {
      * @return the arrayList of full components,
      * the vertex set of each component represented by a {@code XBitSet}
      */
-    public ArrayList<XBitSet> fullComponents(final XBitSet separator) {
-        final ArrayList<XBitSet> result = new ArrayList<>();
-        final XBitSet rest = all.subtract(separator);
-        for (int v = rest.nextSetBit(0); v >= 0;
+    public ArrayList<XBitSet> fullComponents(XBitSet separator) {
+        ArrayList<XBitSet> result = new ArrayList<>();
+        XBitSet rest = all.subtract(separator);
+        for (int v = rest.nextSetBit(0); 0 <= v;
              v = rest.nextSetBit(v + 1)) {
-            final XBitSet c = (XBitSet) neighborSet[v].clone();
+            XBitSet c = (XBitSet) neighborSet[v].clone();
             XBitSet toBeScanned = c.subtract(separator);
             c.set(v);
             while (!toBeScanned.isEmpty()) {
-                final XBitSet save = (XBitSet) c.clone();
-                for (int w = toBeScanned.nextSetBit(0); w >= 0;
+                XBitSet save = (XBitSet) c.clone();
+                for (int w = toBeScanned.nextSetBit(0); 0 <= w;
                      w = toBeScanned.nextSetBit(w + 1)) {
                     c.or(neighborSet[w]);
                 }
@@ -384,20 +384,6 @@ public class Graph {
     }
 
     /**
-     * Decides if the given vertex set is a minimal separator of
-     * this target graph
-     * Added: Nov 18, 2019 by Hisao Tamaki
-     *
-     * @param vs the vertex set
-     * @return {@cod true} if the vertex set is a minimal separator
-     * {@code false} otherwise
-     *
-     */
-    public boolean isMinimalSeparator(final XBitSet vs) {
-        return fullComponents(vs).size() >= 2;
-    }
-
-    /**
      * Decides if the given vertex set is a potential maixmal clique of
      * this target graph
      *
@@ -406,16 +392,16 @@ public class Graph {
      * {@code false} otherwise
      *
      */
-    public boolean isPMC(final XBitSet vs) {
-        final int[] va = vs.toArray();
-        final XBitSet[] toCover = new XBitSet[va.length];
+    public boolean isPMC(XBitSet vs) {
+        int[] va = vs.toArray();
+        XBitSet[] toCover = new XBitSet[va.length];
         for (int i = 0; i < va.length; i++) {
             toCover[i] = vs.subtract(neighborSet[va[i]]);
             toCover[i].clear(va[i]);
         }
-        final Iterable<XBitSet> components = separatedComponents(vs);
-        for (final XBitSet compo : components) {
-            final XBitSet sep = neighborSet(compo);
+        Iterable<XBitSet> components = separatedComponents(vs);
+        for (XBitSet compo : components) {
+            XBitSet sep = neighborSet(compo);
             if (sep.equals(vs)) {
                 return false;
             }
@@ -440,18 +426,18 @@ public class Graph {
      * @return {@code true} if the subgrpah is connected; {@code false} otherwise
      */
 
-    public boolean isConnected(final XBitSet vertices) {
-        final int v = vertices.nextSetBit(0);
-        if (v < 0) {
+    public boolean isConnected(XBitSet vertices) {
+        int v = vertices.nextSetBit(0);
+        if (0 > v) {
             return true;
         }
 
-        final XBitSet c = (XBitSet) neighborSet[v].clone();
+        XBitSet c = (XBitSet) neighborSet[v].clone();
         XBitSet toScan = c.intersectWith(vertices);
         c.set(v);
         while (!toScan.isEmpty()) {
-            final XBitSet save = (XBitSet) c.clone();
-            for (int w = toScan.nextSetBit(0); w >= 0;
+            XBitSet save = (XBitSet) c.clone();
+            for (int w = toScan.nextSetBit(0); 0 <= w;
                  w = toScan.nextSetBit(w + 1)) {
                 c.or(neighborSet[w]);
             }
@@ -470,9 +456,9 @@ public class Graph {
      * {@code false} otherwise.
      */
 
-    public boolean isClique(final XBitSet vs) {
-        for (int v = vs.nextSetBit(0); v >= 0; v = vs.nextSetBit(v + 1)) {
-            final XBitSet nb = (XBitSet) neighborSet[v].clone();
+    public boolean isClique(XBitSet vs) {
+        for (int v = vs.nextSetBit(0); 0 <= v; v = vs.nextSetBit(v + 1)) {
+            XBitSet nb = (XBitSet) neighborSet[v].clone();
             nb.set(v);
             if (!vs.isSubset(nb)) {
                 return false;
@@ -489,8 +475,8 @@ public class Graph {
      * {@code false} otherwise.
      */
 
-    public boolean isAlmostClique(final XBitSet vs) {
-        for (int v = vs.nextSetBit(0); v >= 0; v = vs.nextSetBit(v + 1)) {
+    public boolean isAlmostClique(XBitSet vs) {
+        for (int v = vs.nextSetBit(0); 0 <= v; v = vs.nextSetBit(v + 1)) {
             if (isClique(vs.removeBit(v))) {
                 return true;
             }
@@ -507,8 +493,8 @@ public class Graph {
      * {@code false} otherwise.
      */
 
-    public boolean isBiclique(final XBitSet x, final XBitSet y) {
-        for (int v = x.nextSetBit(0); v >= 0; v = x.nextSetBit(v + 1)) {
+    public boolean isBiclique(XBitSet x, XBitSet y) {
+        for (int v = x.nextSetBit(0); 0 <= v; v = x.nextSetBit(v + 1)) {
             if (!y.isSubset(neighborSet[v])) {
                 return false;
             }
@@ -526,7 +512,7 @@ public class Graph {
      * {@code false} otherwise.
      */
 
-    public boolean isCliquish(final XBitSet vs) {
+    public boolean isCliquish(XBitSet vs) {
         return isCliquish(vs, separatedComponents(vs));
     }
 
@@ -541,18 +527,18 @@ public class Graph {
      * {@code false} otherwise.
      */
 
-    private boolean isCliquish(final XBitSet vs, final ArrayList<? extends XBitSet> components) {
-        final XBitSet[] neighborhoods = new XBitSet[components.size()];
+    private boolean isCliquish(XBitSet vs, ArrayList<? extends XBitSet> components) {
+        XBitSet[] neighborhoods = new XBitSet[components.size()];
         for (int i = 0; i < components.size(); i++) {
             neighborhoods[i] = neighborSet(components.get(i));
         }
 
-        for (int v = vs.nextSetBit(0); v >= 0; v = vs.nextSetBit(v + 1)) {
-            final XBitSet na = vs.subtract(neighborSet[v]);
+        for (int v = vs.nextSetBit(0); 0 <= v; v = vs.nextSetBit(v + 1)) {
+            XBitSet na = vs.subtract(neighborSet[v]);
             na.clear(v);
-            for (int w = na.nextSetBit(0); w >= 0; w = na.nextSetBit(w + 1)) {
+            for (int w = na.nextSetBit(0); 0 <= w; w = na.nextSetBit(w + 1)) {
                 boolean covered = false;
-                for (final XBitSet nb : neighborhoods) {
+                for (XBitSet nb : neighborhoods) {
                     if (nb.get(v) && nb.get(w)) {
                         covered = true;
                         break;
@@ -566,28 +552,28 @@ public class Graph {
         return true;
     }
 
-    public boolean isWellSeparating(final XBitSet bag) {
+    public boolean isWellSeparating(XBitSet bag) {
         return isWellFormedBag(bag);
     }
 
-    private boolean isWellFormedBag(final XBitSet bag) {
-        final Iterable<XBitSet> components = separatedComponents(bag);
-        for (final XBitSet compo : components) {
-            final XBitSet sep = neighborSet(compo);
+    private boolean isWellFormedBag(XBitSet bag) {
+        Iterable<XBitSet> components = separatedComponents(bag);
+        for (XBitSet compo : components) {
+            XBitSet sep = neighborSet(compo);
             if (sep.equals(bag)) {
                 return false;
             }
-            final List<XBitSet> fulls = fullComponents(sep);
-            if (fulls.size() <= 1) {
+            List<XBitSet> fulls = fullComponents(sep);
+            if (1 >= fulls.size()) {
                 return false;
             }
             XBitSet inner = null;
-            for (final XBitSet full : fulls) {
+            for (XBitSet full : fulls) {
                 if (full.intersects(bag)) {
                     inner = full;
                 }
             }
-            if (inner == null) {
+            if (null == inner) {
                 return false;
             }
         }
@@ -600,53 +586,16 @@ public class Graph {
      *
      * @param vertexSet vertex set to be filled
      */
-    public void fill(final XBitSet vertexSet) {
-        for (int v = vertexSet.nextSetBit(0); v >= 0;
+    public void fill(XBitSet vertexSet) {
+        for (int v = vertexSet.nextSetBit(0); 0 <= v;
              v = vertexSet.nextSetBit(v + 1)) {
-            final XBitSet missing = vertexSet.subtract(neighborSet[v]);
+            XBitSet missing = vertexSet.subtract(neighborSet[v]);
             missing.clear(v);
-            for (int w = missing.nextSetBit(v + 1); w >= 0;
+            for (int w = missing.nextSetBit(v + 1); 0 <= w;
                  w = missing.nextSetBit(w + 1)) {
                 addEdge(v, w);
             }
         }
-    }
-
-
-    /**
-     * tests if the target graph is chordal
-     * added Dec 3, 2019, Hisao Tamaki
-     *
-     * @return {@code true} if the target graph is chordal
-     * {@code false} otherwise.
-     */
-    public boolean isChordal() {
-        for (int v = 0; v < n; v++) {
-            if (!isLBSimplicial(v)) {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    /**
-     * tests if the given vertex is LB-Simplicial in the target graph
-     * added Dec 3, 2019, Hisao Tamaki
-     *
-     * @param v the vertex for which the test is performed
-     * @return {@code true} if v is LB-simplicial in the target graph,
-     * {@code false} otherwise.
-     */
-    private boolean isLBSimplicial(final int v) {
-        final XBitSet closure = (XBitSet) neighborSet[v].clone();
-        closure.set(v);
-        final Iterable<XBitSet> components = separatedComponents(closure);
-        for (final XBitSet compo : components) {
-            if (!isClique(neighborSet(compo))) {
-                return false;
-            }
-        }
-        return true;
     }
 
 
@@ -656,7 +605,7 @@ public class Graph {
      * @return the copy of this graph
      */
     public Graph copy() {
-        final Graph tmp = new Graph(n);
+        Graph tmp = new Graph(n);
         for (int v = 0; v < n; v++) {
             tmp.neighborSet[v] = (XBitSet) neighborSet[v].clone();
         }
@@ -674,8 +623,8 @@ public class Graph {
     }
 
     @Override
-    public boolean equals(final Object x) {
-        final Graph g = (Graph) x;
+    public boolean equals(Object x) {
+        Graph g = (Graph) x;
         if (n != g.n) {
             return false;
         }
@@ -694,10 +643,10 @@ public class Graph {
      * @return ArrayList of edges
      */
     public ArrayList<Edge> edgeList() {
-        final ArrayList<Edge> list = new ArrayList<>();
+        ArrayList<Edge> list = new ArrayList<>();
         for (int v = 0; v < n; v++) {
-            final XBitSet nb = neighborSet[v];
-            for (int w = nb.nextSetBit(0); w >= 0; w = nb.nextSetBit(w + 1)) {
+            XBitSet nb = neighborSet[v];
+            for (int w = nb.nextSetBit(0); 0 <= w; w = nb.nextSetBit(w + 1)) {
                 if (v < w) {
                     list.add(new Edge(v, w, n));
                 }
@@ -713,8 +662,8 @@ public class Graph {
      * @return Edge array
      */
     public Edge[] edgeArray() {
-        final ArrayList<Edge> list = edgeList();
-        final Edge[] edges = new Edge[list.size()];
+        ArrayList<Edge> list = edgeList();
+        Edge[] edges = new Edge[list.size()];
         return list.toArray(edges);
     }
 
@@ -725,16 +674,14 @@ public class Graph {
      * @param vs vertex set
      * @return the set of potenial maximal cliques
      */
-    public Set<XBitSet> localPMCs(final XBitSet vs) {
-        assert isWellSeparating(vs);
-        final Set<XBitSet> pmcs = new HashSet<>();
-        final LocalGraph lg = new LocalGraph(this, vs);
-        final MMAF mmaf = new MMAF(lg.h);
+    public Set<XBitSet> localPMCs(XBitSet vs) {
+        Set<XBitSet> pmcs = new HashSet<>();
+        LocalGraph lg = new LocalGraph(this, vs);
+        MMAF mmaf = new MMAF(lg.h);
         mmaf.triangulate();
-        final Chordal chordal = new Chordal(lg.h);
-        for (final XBitSet clique : chordal.maximalCliques()) {
-            final XBitSet pmc = clique.convert(lg.inv);
-            assert isPMC(pmc);
+        Chordal chordal = new Chordal(lg.h);
+        for (XBitSet clique : chordal.maximalCliques()) {
+            XBitSet pmc = clique.convert(lg.inv);
             pmcs.add(pmc);
         }
         return pmcs;

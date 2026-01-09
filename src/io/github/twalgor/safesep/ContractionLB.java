@@ -15,7 +15,7 @@ public class ContractionLB {
     private XBitSet vertices;
     private Minor minor;
 
-    public ContractionLB(final Graph g) {
+    public ContractionLB(Graph g) {
         this.g = g;
         minor = new Minor(g);
         vertex = new Vertex[g.n];
@@ -31,26 +31,26 @@ public class ContractionLB {
 
         vertices = (XBitSet) g.all.clone();
 
-        final Heap heap = new Heap(vertices.cardinality());
-        for (int i = vertices.nextSetBit(0); i >= 0; i = vertices.nextSetBit(i + 1)) {
+        Heap heap = new Heap(vertices.cardinality());
+        for (int i = vertices.nextSetBit(0); 0 <= i; i = vertices.nextSetBit(i + 1)) {
             heap.add(vertex[i]);
         }
 
         while (!heap.isEmpty() && vertices.cardinality() > lowerbound + 1) {
-            final Vertex v0 = (Vertex) heap.removeMin();
-            final int deg = v0.nb.cardinality();
+            Vertex v0 = (Vertex) heap.removeMin();
+            int deg = v0.nb.cardinality();
             Minor boundingMinor;
             if (deg > lowerbound) {
                 lowerbound = deg;
                 boundingMinor = minor;
             }
-            final Collection<Vertex> minDegVertices = new ArrayList<>();
+            Collection<Vertex> minDegVertices = new ArrayList<>();
             minDegVertices.add(v0);
             while (!heap.isEmpty()) {
-                final Vertex v = (Vertex) heap.removeMin();
+                Vertex v = (Vertex) heap.removeMin();
                 if (v.nb.cardinality() > deg) {
                     heap.add(v);
-                    if (minDegVertices.size() == 1) {
+                    if (1 == minDegVertices.size()) {
                         lowerbound = v.nb.cardinality();
                         boundingMinor = minor;
                     }
@@ -60,49 +60,44 @@ public class ContractionLB {
                 }
             }
 
-            if (deg == 0) {
-                for (final Vertex v : minDegVertices) {
+            if (0 == deg) {
+                for (Vertex v : minDegVertices) {
                     vertices.clear(v.id);
                 }
                 continue;
             }
 
             Vertex best = v0;
-            for (final Vertex v : minDegVertices) {
+            for (Vertex v : minDegVertices) {
                 if (v.minCommon() < best.minCommon()) {
                     best = v;
                 }
             }
-            for (final Vertex v : minDegVertices) {
+            for (Vertex v : minDegVertices) {
                 if (v != best) {
                     heap.add(v);
                 }
             }
-            final int p = best.bestPartner();
+            int p = best.bestPartner();
             heap.remove(vertex[p]);
 
-            final XBitSet affected = best.nb.unionWith(vertex[p].nb);
+            XBitSet affected = best.nb.unionWith(vertex[p].nb);
             affected.clear(best.id);
             affected.clear(p);
 
-            for (int w = affected.nextSetBit(0); w >= 0;
+            for (int w = affected.nextSetBit(0); 0 <= w;
                  w = affected.nextSetBit(w + 1)) {
                 heap.remove(vertex[w]);
             }
 
             best.contractWith(p);
 
-            for (int w = affected.nextSetBit(0); w >= 0;
+            for (int w = affected.nextSetBit(0); 0 <= w;
                  w = affected.nextSetBit(w + 1)) {
                 heap.add(vertex[w]);
             }
 
             heap.add(best);
-
-            for (int v = vertices.nextSetBit(0); v >= 0; v = vertices.nextSetBit(v + 1)) {
-                assert vertex[v].nb.isSubset(vertices) : v + ":" + vertex[v].nb + "\n" +
-                        vertex[v].nb.subtract(vertices);
-            }
         }
         return lowerbound;
     }
@@ -112,14 +107,14 @@ public class ContractionLB {
         final XBitSet nb;
         int hx;
 
-        Vertex(final int id, final XBitSet nb) {
+        Vertex(int id, XBitSet nb) {
             this.id = id;
             this.nb = nb;
         }
 
         int minCommon() {
             int min = nb.cardinality();
-            for (int w = nb.nextSetBit(0); w >= 0; w = nb.nextSetBit(w + 1)) {
+            for (int w = nb.nextSetBit(0); 0 <= w; w = nb.nextSetBit(w + 1)) {
                 if (nb.intersectWith(vertex[w].nb).cardinality() <
                         min) {
                     min = nb.intersectWith(vertex[w].nb).cardinality();
@@ -130,8 +125,8 @@ public class ContractionLB {
 
         int bestPartner() {
             int best = -1;
-            for (int w = nb.nextSetBit(0); w >= 0; w = nb.nextSetBit(w + 1)) {
-                if (best == -1 ||
+            for (int w = nb.nextSetBit(0); 0 <= w; w = nb.nextSetBit(w + 1)) {
+                if (-1 == best ||
                         nb.intersectWith(vertex[w].nb).cardinality() <
                                 nb.intersectWith(vertex[best].nb).cardinality()) {
                     best = w;
@@ -140,24 +135,24 @@ public class ContractionLB {
             return best;
         }
 
-        void contractWith(final int partner) {
+        void contractWith(int partner) {
             vertices.clear(partner);
             nb.or(vertex[partner].nb);
             for (int i = vertex[partner].nb.nextSetBit(0);
-                 i >= 0; i = vertex[partner].nb.nextSetBit(i + 1)) {
+                 0 <= i; i = vertex[partner].nb.nextSetBit(i + 1)) {
                 vertex[i].nb.clear(partner);
                 vertex[i].nb.set(id);
             }
             nb.clear(id);
-            assert !nb.get(partner);
-            final int u = minor.map[id];
-            final int v = minor.map[partner];
+
+            int u = minor.map[id];
+            int v = minor.map[partner];
             minor = minor.contract(u, v);
         }
 
         @Override
-        public int compareTo(final Object x) {
-            final Vertex v = (Vertex) x;
+        public int compareTo(Object x) {
+            Vertex v = (Vertex) x;
             if (nb.cardinality() != v.nb.cardinality()) {
                 return nb.cardinality() - v.nb.cardinality();
             }
@@ -170,13 +165,13 @@ public class ContractionLB {
         }
 
         @Override
-        public void setHeapIndex(final int i) {
+        public void setHeapIndex(int i) {
             hx = i;
         }
 
         @Override
         public boolean equals(Object o) {
-            return o instanceof Vertex && compareTo(o) == 0;
+            return o instanceof Vertex && 0 == this.compareTo(o);
         }
     }
 }

@@ -5,7 +5,7 @@ public class Edge implements Comparable<Edge> {
     public final int v;
     private final int n;
 
-    public Edge(final int u, final int v, final int n) {
+    public Edge(int u, int v, int n) {
         if (u < v) {
             this.u = u;
             this.v = v;
@@ -27,13 +27,13 @@ public class Edge implements Comparable<Edge> {
     }
 
     @Override
-    public boolean equals(final Object x) {
-        final Edge e = (Edge) x;
+    public boolean equals(Object x) {
+        Edge e = (Edge) x;
         return u == e.u && v == e.v;
     }
 
     @Override
-    public int compareTo(final Edge e) {
+    public int compareTo(Edge e) {
         if (u != e.u) {
             return u - e.u;
         }

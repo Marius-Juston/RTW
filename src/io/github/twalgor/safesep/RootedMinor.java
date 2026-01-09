@@ -7,7 +7,7 @@ abstract class RootedMinor {
     final Graph g;
     final XBitSet root;
 
-    RootedMinor(final Graph g, final XBitSet root) {
+    RootedMinor(Graph g, XBitSet root) {
         this.g = g;
         this.root = root;
     }

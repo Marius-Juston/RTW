@@ -30,7 +30,7 @@ public class SubblockSieve {
     private List<XBitSet> sieveSequence;
     private PrintStream ssStream;
 
-    public SubblockSieve(final Graph g, final int width) {
+    public SubblockSieve(Graph g, int width) {
 //    System.out.println("n = " + n);
         this.g = g;
         int n = g.n;
@@ -43,7 +43,7 @@ public class SubblockSieve {
                 ssStream = new PrintStream(new FileOutputStream(sieveSequencePath));
                 ssStream.close();
 
-            } catch (final FileNotFoundException e) {
+            } catch (FileNotFoundException e) {
                 // TODO Auto-generated catch block
                 e.printStackTrace();
             }
@@ -54,34 +54,34 @@ public class SubblockSieve {
         }
     }
 
-    private static String ascendingBynary(long s, final int n) {
-        final StringBuilder sb = new StringBuilder();
+    private static String ascendingBynary(long s, int n) {
+        StringBuilder sb = new StringBuilder();
         for (int i = 0; i < n; i++) {
-            if ((s & 1L) == 0L) sb.append("0");
+            if (0L == (s & 1L)) sb.append("0");
             else sb.append("1");
             s = s >> 1;
         }
         return sb.toString();
     }
 
-    private static String ascendingBynary(int s, final int n) {
-        final StringBuilder sb = new StringBuilder();
+    private static String ascendingBynary(int s, int n) {
+        StringBuilder sb = new StringBuilder();
         for (int i = 0; i < n; i++) {
-            if ((s & 1) == 0) sb.append("0");
+            if (0 == (s & 1)) sb.append("0");
             else sb.append("1");
             s = s >> 1;
         }
         return sb.toString();
     }
 
-    public void add(final XBitSet component, final XBitSet neighbors) {
+    public void add(XBitSet component, XBitSet neighbors) {
         if (VERIFY) {
             sieved.put(component, neighbors);
             sieveSequence.add(component);
         }
-        final XBitSet closure = component.unionWith(neighbors);
-        final int nn = neighbors.cardinality();
-        if (root[nn] != null) {
+        XBitSet closure = component.unionWith(neighbors);
+        int nn = neighbors.cardinality();
+        if (null != this.root[nn]) {
             root[nn].add(closure.toByteArray(), component);
         } else {
             root[nn] = newEntry(0, closure.toByteArray(), component);
@@ -92,22 +92,22 @@ public class SubblockSieve {
         }
     }
 
-    private Node newEntry(final int d, final byte[] closureBytes,
-                          final XBitSet component) {
+    private Node newEntry(int d, byte[] closureBytes,
+                          XBitSet component) {
         if (d == depth) {
-            final Node result = new Node(d, NodeType.LEAF, null, null);
+            Node result = new Node(d, NodeType.LEAF, null, null);
             result.component = component;
             return result;
         }
-        final int length;
-        final NodeType type;
-        if (depth - d >= Long.BYTES) {
+        int length;
+        NodeType type;
+        if (Long.BYTES <= this.depth - d) {
             type = NodeType.LONG;
             length = Long.BYTES;
-        } else if (depth - d >= Integer.BYTES) {
+        } else if (Integer.BYTES <= this.depth - d) {
             type = NodeType.INT;
             length = Integer.BYTES;
-        } else if (depth - d >= Short.BYTES) {
+        } else if (Short.BYTES <= this.depth - d) {
             type = NodeType.SHORT;
             length = Short.BYTES;
         } else {
@@ -115,10 +115,10 @@ public class SubblockSieve {
             length = 1;
         }
         long label = 0L;
-        for (int i = length - 1; i >= 0; i--) {
+        for (int i = length - 1; 0 <= i; i--) {
             label = label << 8;
             if (d + i < closureBytes.length) {
-                label = label | (long) closureBytes[d + i] & 0xffL;
+                label = label | closureBytes[d + i] & 0xffL;
             }
         }
 
@@ -145,28 +145,28 @@ public class SubblockSieve {
                 newEntry(d + length, closureBytes, component)});
     }
 
-    public ArrayList<XBitSet> get(final XBitSet scope, final XBitSet neighbors) {
-        final ArrayList<XBitSet> result = new ArrayList<>();
+    public ArrayList<XBitSet> get(XBitSet scope, XBitSet neighbors) {
+        ArrayList<XBitSet> result = new ArrayList<>();
         for (int nn = 1; nn <= width; nn++) {
-            if (root[nn] != null) {
+            if (null != this.root[nn]) {
                 root[nn].get(scope.unionWith(neighbors).toByteArray(),
                         neighbors.toByteArray(), nn, scope,
                         result);
             }
         }
         if (VERIFY) {
-            final Collection<XBitSet> rSet = new HashSet<>(result);
-            final Collection<XBitSet> correct = new HashSet<>();
-            for (final Map.Entry<XBitSet, XBitSet> entry : sieved.entrySet()) {
-                final XBitSet component = entry.getKey();
+            Collection<XBitSet> rSet = new HashSet<>(result);
+            Collection<XBitSet> correct = new HashSet<>();
+            for (Map.Entry<XBitSet, XBitSet> entry : sieved.entrySet()) {
+                XBitSet component = entry.getKey();
                 if (component.isSubset(scope) &&
                         neighbors.unionWith(entry.getValue()).cardinality() <= width) {
                     correct.add(component);
                 }
             }
-            for (final XBitSet component : correct) {
+            for (XBitSet component : correct) {
                 if (!rSet.contains(component)) {
-                    final XBitSet sep = g.neighborSet(component);
+                    XBitSet sep = g.neighborSet(component);
                     System.out.println("missing " + component + ", sep = " + sep);
                     System.out.println(" for get(" + scope + ", " + neighbors + ")");
                     System.out.println(" union sep = " + sep.unionWith(scope));
@@ -174,20 +174,20 @@ public class SubblockSieve {
                         System.out.println("sieve sequece is written to file:" + sieveSequencePath);
                         try {
                             ssStream = new PrintStream(new FileOutputStream(sieveSequencePath));
-                        } catch (final FileNotFoundException e) {
+                        } catch (FileNotFoundException e) {
                             e.printStackTrace();
                         }
                         ssStream.println(sieveSequence.size());
-                        for (final XBitSet c : sieveSequence) {
+                        for (XBitSet c : sieveSequence) {
                             ssStream.println(c);
                         }
                         ssStream.close();
                     }
-//          assert false;
+//
 
                 }
             }
-            for (final XBitSet component : rSet) {
+            for (XBitSet component : rSet) {
                 if (!correct.contains(component)) {
                     System.out.println("extra " + component +
                             "(" + g.neighborSet(component) + ")" +
@@ -210,32 +210,32 @@ public class SubblockSieve {
         Node[] children;
         XBitSet component;
 
-        Node(final int d, final NodeType type, final Object labels, final Node[] children) {
+        Node(int d, NodeType type, Object labels, Node[] children) {
             this.d = d;
             this.type = type;
             this.labels = labels;
             this.children = children;
         }
 
-        void add(final byte[] closureBytes, final XBitSet component) {
+        void add(byte[] closureBytes, XBitSet component) {
             switch (type) {
                 case BYTE: {
-                    final byte[] bytes = (byte[]) labels;
-                    byte b = (byte) 0;
+                    byte[] bytes = (byte[]) labels;
+                    byte b = 0;
                     if (d < closureBytes.length) {
                         b = closureBytes[d];
                     }
                     int i = Arrays.binarySearch(bytes, b);
-                    if (i >= 0) {
+                    if (0 <= i) {
                         children[i].add(closureBytes, component);
                     } else {
                         i = -i - 1;
-                        final byte[] tmp = new byte[bytes.length + 1];
+                        byte[] tmp = new byte[bytes.length + 1];
                         System.arraycopy(bytes, 0, tmp, 0, i);
                         System.arraycopy(bytes, i, tmp, i + 1, bytes.length - i);
                         tmp[i] = b;
                         labels = tmp;
-                        final Node[] ctmp = new Node[children.length + 1];
+                        Node[] ctmp = new Node[children.length + 1];
                         System.arraycopy(children, 0, ctmp, 0, i);
                         System.arraycopy(children, i, ctmp, i + 1, children.length - i);
                         ctmp[i] = newEntry(d + 1, closureBytes, component);
@@ -244,31 +244,31 @@ public class SubblockSieve {
                     break;
                 }
                 case SHORT: {
-                    short label = (short) 0;
-                    for (int j = Short.BYTES - 1; j >= 0; j--) {
-                        label = (short) (0xffff & ((int) label << 8));
+                    short label = 0;
+                    for (int j = Short.BYTES - 1; 0 <= j; j--) {
+                        label = (short) (0xffff & (label << 8));
                         if (d + j < closureBytes.length) {
-                            label = (short) ((int) label | (int) closureBytes[d + j] & 0xff);
+                            label = (short) (label | closureBytes[d + j] & 0xff);
                         }
                     }
 
                     short[] shorts = (short[]) labels;
                     int i = Arrays.binarySearch(shorts, label);
-                    if (i >= 0) {
+                    if (0 <= i) {
                         children[i].add(closureBytes, component);
                     } else {
                         i = -i - 1;
-                        final short[] tmp = new short[shorts.length + 1];
+                        short[] tmp = new short[shorts.length + 1];
                         System.arraycopy(shorts, 0, tmp, 0, i);
                         System.arraycopy(shorts, i, tmp, i + 1, shorts.length - i);
                         tmp[i] = label;
                         labels = shorts = tmp;
-                        final Node[] ctmp = new Node[children.length + 1];
+                        Node[] ctmp = new Node[children.length + 1];
                         System.arraycopy(children, 0, ctmp, 0, i);
                         System.arraycopy(children, i, ctmp, i + 1, children.length - i);
                         ctmp[i] = newEntry(d + Short.BYTES, closureBytes, component);
                         children = ctmp;
-                        if (shorts.length > NODE_SIZE) {
+                        if (NODE_SIZE < shorts.length) {
                             splitShort();
                         }
                     }
@@ -276,29 +276,29 @@ public class SubblockSieve {
                 }
                 case INT: {
                     int label = 0;
-                    for (int j = Integer.BYTES - 1; j >= 0; j--) {
+                    for (int j = Integer.BYTES - 1; 0 <= j; j--) {
                         label = label << 8;
                         if (d + j < closureBytes.length) {
-                            label |= (int) closureBytes[d + j] & 0xff;
+                            label |= closureBytes[d + j] & 0xff;
                         }
                     }
                     int[] ints = (int[]) labels;
                     int i = Arrays.binarySearch(ints, label);
-                    if (i >= 0) {
+                    if (0 <= i) {
                         children[i].add(closureBytes, component);
                     } else {
                         i = -i - 1;
-                        final int[] tmp = new int[ints.length + 1];
+                        int[] tmp = new int[ints.length + 1];
                         System.arraycopy(ints, 0, tmp, 0, i);
                         System.arraycopy(ints, i, tmp, i + 1, ints.length - i);
                         tmp[i] = label;
                         labels = ints = tmp;
-                        final Node[] ctmp = new Node[children.length + 1];
+                        Node[] ctmp = new Node[children.length + 1];
                         System.arraycopy(children, 0, ctmp, 0, i);
                         System.arraycopy(children, i, ctmp, i + 1, children.length - i);
                         ctmp[i] = newEntry(d + Integer.BYTES, closureBytes, component);
                         children = ctmp;
-                        if (ints.length > NODE_SIZE) {
+                        if (NODE_SIZE < ints.length) {
                             splitInt();
                         }
                     }
@@ -306,29 +306,29 @@ public class SubblockSieve {
                 }
                 case LONG: {
                     long label = 0L;
-                    for (int j = Long.BYTES - 1; j >= 0; j--) {
+                    for (int j = Long.BYTES - 1; 0 <= j; j--) {
                         label = label << 8;
                         if (d + j < closureBytes.length) {
-                            label = label | (long) closureBytes[d + j] & 0xffL;
+                            label = label | closureBytes[d + j] & 0xffL;
                         }
                     }
                     long[] longs = (long[]) labels;
                     int i = Arrays.binarySearch(longs, label);
-                    if (i >= 0) {
+                    if (0 <= i) {
                         children[i].add(closureBytes, component);
                     } else {
                         i = -i - 1;
-                        final long[] tmp = new long[longs.length + 1];
+                        long[] tmp = new long[longs.length + 1];
                         System.arraycopy(longs, 0, tmp, 0, i);
                         System.arraycopy(longs, i, tmp, i + 1, longs.length - i);
                         tmp[i] = label;
                         labels = longs = tmp;
-                        final Node[] ctmp = new Node[children.length + 1];
+                        Node[] ctmp = new Node[children.length + 1];
                         System.arraycopy(children, 0, ctmp, 0, i);
                         System.arraycopy(children, i, ctmp, i + 1, children.length - i);
                         ctmp[i] = newEntry(d + Long.BYTES, closureBytes, component);
                         children = ctmp;
-                        if (longs.length > NODE_SIZE) {
+                        if (NODE_SIZE < longs.length) {
                             splitLong();
                         }
 
@@ -341,20 +341,20 @@ public class SubblockSieve {
         }
 
         void splitShort() {
-            final short[] shorts = (short[]) labels;
-            final byte[] bytes = new byte[shorts.length];
-            final Node[] newChildren = new Node[shorts.length];
+            short[] shorts = (short[]) labels;
+            byte[] bytes = new byte[shorts.length];
+            Node[] newChildren = new Node[shorts.length];
             int k = 0;
             int s = 0;
             while (s < shorts.length) {
-                final byte b = (byte) ((int) shorts[s] & 0xff);
+                byte b = (byte) (shorts[s] & 0xff);
                 int m = s + 1;
                 while (m < shorts.length &&
-                        (int) (byte) ((int) shorts[m] & 0xff) == (int) b) m++;
-                final byte[] cBytes = new byte[m - s];
-                final Node[] cChildren = new Node[m - s];
+                        (byte) (shorts[m] & 0xff) == b) m++;
+                byte[] cBytes = new byte[m - s];
+                Node[] cChildren = new Node[m - s];
                 for (int i = 0; i < m - s; i++) {
-                    cBytes[i] = (byte) (((int) shorts[s + i] >> 8) & 0xff);
+                    cBytes[i] = (byte) ((shorts[s + i] >> 8) & 0xff);
                     cChildren[i] = children[s + i];
                 }
                 type = NodeType.BYTE;
@@ -368,18 +368,18 @@ public class SubblockSieve {
         }
 
         void splitInt() {
-            final int[] ints = (int[]) labels;
-            final short[] shorts = new short[ints.length];
-            final Node[] newChildren = new Node[ints.length];
+            int[] ints = (int[]) labels;
+            short[] shorts = new short[ints.length];
+            Node[] newChildren = new Node[ints.length];
             int k = 0;
             int s = 0;
             while (s < ints.length) {
-                final short b = (short) (ints[s] & 0xffff);
+                short b = (short) (ints[s] & 0xffff);
                 int m = s + 1;
                 while (m < ints.length &&
-                        (int) (short) (ints[m] & 0xffff) == (int) b) m++;
-                final short[] cShorts = new short[m - s];
-                final Node[] cChildren = new Node[m - s];
+                        (short) (ints[m] & 0xffff) == b) m++;
+                short[] cShorts = new short[m - s];
+                Node[] cChildren = new Node[m - s];
                 for (int i = 0; i < m - s; i++) {
                     cShorts[i] = (short) ((ints[s + i] >> 16) & 0xffff);
                     cChildren[i] = children[s + i];
@@ -395,18 +395,18 @@ public class SubblockSieve {
         }
 
         void splitLong() {
-            final long[] longs = (long[]) labels;
-            final int[] ints = new int[longs.length];
-            final Node[] newChildren = new Node[longs.length];
+            long[] longs = (long[]) labels;
+            int[] ints = new int[longs.length];
+            Node[] newChildren = new Node[longs.length];
             int k = 0;
             int s = 0;
             while (s < longs.length) {
-                final int b = (int) (longs[s]);
+                int b = (int) (longs[s]);
                 int m = s + 1;
                 while (m < longs.length &&
                         (int) (longs[m] & 0xffffL) == b) m++;
-                final int[] cInts = new int[m - s];
-                final Node[] cChildren = new Node[m - s];
+                int[] cInts = new int[m - s];
+                Node[] cChildren = new Node[m - s];
                 for (int i = 0; i < m - s; i++) {
                     cInts[i] = (int) ((longs[s + i] >> 32));
                     cChildren[i] = children[s + i];
@@ -421,30 +421,30 @@ public class SubblockSieve {
             children = Arrays.copyOf(newChildren, k);
         }
 
-        void get(final byte[] closureBytes, final byte[] neighbBytes, final int nNeighb,
-                 final XBitSet scope, final ArrayList<XBitSet> result) {
-            if (type == NodeType.LEAF) {
+        void get(byte[] closureBytes, byte[] neighbBytes, int nNeighb,
+                 XBitSet scope, ArrayList<XBitSet> result) {
+            if (NodeType.LEAF == this.type) {
                 if (component.isSubset(scope)) {
                     result.add(component);
                 }
                 return;
             }
 
-            if (type == NodeType.BYTE) {
-                final byte[] bytes = (byte[]) labels;
-                byte cl = (byte) 0;
+            if (NodeType.BYTE == this.type) {
+                byte[] bytes = (byte[]) labels;
+                byte cl = 0;
                 if (d < closureBytes.length) {
                     cl = closureBytes[d];
                 }
-                byte nb = (byte) 0;
+                byte nb = 0;
                 if (d < neighbBytes.length) {
                     nb = neighbBytes[d];
                 }
 
                 for (int i = 0; i < bytes.length; i++) {
-                    if ((((int) bytes[i] & ~(int) cl) & 0xff) == 0) {
-                        final int extraNeighbs = ((int) nb & ~(int) bytes[i]) & 0xff;
-                        final int nExtra = Integer.bitCount(extraNeighbs);
+                    if (0 == ((bytes[i] & ~cl) & 0xff)) {
+                        int extraNeighbs = (nb & ~bytes[i]) & 0xff;
+                        int nExtra = Integer.bitCount(extraNeighbs);
                         if (nNeighb + nExtra <= width) {
                             children[i].get(closureBytes, neighbBytes, nNeighb + nExtra,
                                     scope, result);
@@ -454,31 +454,31 @@ public class SubblockSieve {
                 return;
             }
 
-            final int length = typeLength[type.ordinal()];
+            int length = typeLength[type.ordinal()];
 
             long label = 0L;
             long neighb = 0L;
-            for (int i = length - 1; i >= 0; i--) {
+            for (int i = length - 1; 0 <= i; i--) {
                 label = label << 8;
                 if (d + i < closureBytes.length) {
-                    label = label | (long) closureBytes[d + i] & 0xffL;
+                    label = label | closureBytes[d + i] & 0xffL;
                 }
                 neighb = neighb << 8;
                 if (d + i < neighbBytes.length) {
-                    neighb = neighb | (long) neighbBytes[d + i] & 0xffL;
+                    neighb = neighb | neighbBytes[d + i] & 0xffL;
                 }
             }
 
             switch (type) {
                 case SHORT: {
-                    final short cl = (short) (0xffffL & label);
-                    final short nb = (short) (0xffffL & neighb);
+                    short cl = (short) (0xffffL & label);
+                    short nb = (short) (0xffffL & neighb);
 
-                    final short[] shorts = (short[]) labels;
+                    short[] shorts = (short[]) labels;
                     for (int i = 0; i < shorts.length; i++) {
-                        if ((((int) shorts[i] & ~(int) cl) & 0xffff) == 0) {
-                            final int extraNeighbs = ((int) nb & ~(int) shorts[i]) & 0xffff;
-                            final int nExtra = Integer.bitCount(extraNeighbs);
+                        if (0 == ((shorts[i] & ~cl) & 0xffff)) {
+                            int extraNeighbs = (nb & ~shorts[i]) & 0xffff;
+                            int nExtra = Integer.bitCount(extraNeighbs);
                             if (nNeighb + nExtra <= width) {
                                 children[i].get(closureBytes, neighbBytes, nNeighb + nExtra,
                                         scope, result);
@@ -488,14 +488,14 @@ public class SubblockSieve {
                     break;
                 }
                 case INT: {
-                    final int cl = (int) (label);
-                    final int nb = (int) (neighb);
+                    int cl = (int) (label);
+                    int nb = (int) (neighb);
 
-                    final int[] ints = (int[]) labels;
+                    int[] ints = (int[]) labels;
                     for (int i = 0; i < ints.length; i++) {
-                        if ((ints[i] & ~cl) == 0) {
-                            final int extraNeighbs = (nb & ~ints[i]);
-                            final int nExtra = Integer.bitCount(extraNeighbs);
+                        if (0 == (ints[i] & ~cl)) {
+                            int extraNeighbs = (nb & ~ints[i]);
+                            int nExtra = Integer.bitCount(extraNeighbs);
                             if (nNeighb + nExtra <= width) {
                                 children[i].get(closureBytes, neighbBytes, nNeighb + nExtra,
                                         scope, result);
@@ -505,11 +505,11 @@ public class SubblockSieve {
                     break;
                 }
                 case LONG: {
-                    final long[] longs = (long[]) labels;
+                    long[] longs = (long[]) labels;
                     for (int i = 0; i < longs.length; i++) {
-                        if ((longs[i] & ~label) == 0L) {
-                            final long extraNeighbs = neighb & ~longs[i];
-                            final int nExtra = Long.bitCount(extraNeighbs);
+                        if (0L == (longs[i] & ~label)) {
+                            long extraNeighbs = neighb & ~longs[i];
+                            int nExtra = Long.bitCount(extraNeighbs);
                             if (nNeighb + nExtra <= width) {
                                 children[i].get(closureBytes, neighbBytes, nNeighb + nExtra,
                                         scope, result);
@@ -521,30 +521,30 @@ public class SubblockSieve {
             }
         }
 
-        void dump(final String indent) {
+        void dump(String indent) {
             System.out.print(indent + d + " " + type);
             switch (type) {
                 case BYTE: {
                     System.out.println();
-                    final byte[] bytes = (byte[]) labels;
+                    byte[] bytes = (byte[]) labels;
                     for (int i = 0; i < bytes.length; i++) {
-                        System.out.println(indent + ascendingBynary((int) bytes[i], 8));
+                        System.out.println(indent + ascendingBynary(bytes[i], 8));
                         children[i].dump(indent + " ");
                     }
                     break;
                 }
                 case SHORT: {
                     System.out.println();
-                    final short[] shorts = (short[]) labels;
+                    short[] shorts = (short[]) labels;
                     for (int i = 0; i < shorts.length; i++) {
-                        System.out.println(indent + ascendingBynary((int) shorts[i], 16));
+                        System.out.println(indent + ascendingBynary(shorts[i], 16));
                         children[i].dump(indent + " ");
                     }
                     break;
                 }
                 case INT: {
                     System.out.println();
-                    final int[] ints = (int[]) labels;
+                    int[] ints = (int[]) labels;
                     for (int i = 0; i < ints.length; i++) {
                         System.out.println(indent + ascendingBynary(ints[i], 32));
                         children[i].dump(indent + " ");
@@ -553,7 +553,7 @@ public class SubblockSieve {
                 }
                 case LONG: {
                     System.out.println();
-                    final long[] longs = (long[]) labels;
+                    long[] longs = (long[]) labels;
                     for (int i = 0; i < longs.length; i++) {
                         System.out.println(indent + ascendingBynary(longs[i], 64));
                         children[i].dump(indent + " ");

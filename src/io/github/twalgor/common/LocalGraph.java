@@ -7,19 +7,20 @@ public class LocalGraph {
     public final int[] inv;
     public final Graph h;
 
-    public LocalGraph(final Graph g, final XBitSet vertices) {
+    public LocalGraph(Graph g, XBitSet vertices) {
         this(g, vertices, null);
     }
 
-    private LocalGraph(final Graph g, final XBitSet vertices, final Iterable<XBitSet> givenCliques) {
+    private LocalGraph(Graph g, XBitSet vertices, Iterable<XBitSet> givenCliques) {
 
         conv = new int[g.n];
         inv = new int[vertices.cardinality()];
         Arrays.fill(conv, -1);
         int w = 0;
-        for (int v = vertices.nextSetBit(0); v >= 0; v = vertices.nextSetBit(v + 1)) {
+        for (int v = vertices.nextSetBit(0); 0 <= v; v = vertices.nextSetBit(v + 1)) {
             inv[w] = v;
-            conv[v] = w++;
+            conv[v] = w;
+            w++;
         }
 
         h = new Graph(w);
@@ -29,18 +30,18 @@ public class LocalGraph {
         Collection<XBitSet> cliques = new ArrayList<>();
         Map<XBitSet, XBitSet> cliqueMap = new HashMap<>();
 
-        if (givenCliques != null) {
-            for (final XBitSet givenClique : givenCliques) {
-                final XBitSet clique = givenClique.convert(conv);
+        if (null != givenCliques) {
+            for (XBitSet givenClique : givenCliques) {
+                XBitSet clique = givenClique.convert(conv);
                 cliques.add(clique);
                 h.fill(clique);
             }
         } else {
-            final Iterable<XBitSet> components = g.separatedComponents(vertices);
+            Iterable<XBitSet> components = g.separatedComponents(vertices);
 
-            for (final XBitSet compo : components) {
-                final XBitSet nb = g.neighborSet(compo);
-                final XBitSet clique = nb.convert(conv);
+            for (XBitSet compo : components) {
+                XBitSet nb = g.neighborSet(compo);
+                XBitSet clique = nb.convert(conv);
                 h.fill(clique);
                 cliques.add(clique);
                 cliqueMap.put(clique, compo);

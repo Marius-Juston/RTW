@@ -54,7 +54,7 @@ public class XBitSet extends BitSet
      * @throws NegativeArraySizeException if the specified initial size
      *                                    is negative
      */
-    public XBitSet(final int n) {
+    public XBitSet(int n) {
         super(n);
     }
 
@@ -63,8 +63,8 @@ public class XBitSet extends BitSet
      *
      * @param a an array of members to be in the {@code XBitSet}
      */
-    public XBitSet(final int[] a) {
-        for (final int j : a) {
+    public XBitSet(int[] a) {
+        for (int j : a) {
             set(j);
         }
     }
@@ -75,8 +75,8 @@ public class XBitSet extends BitSet
      * @param n
      * @return an {@code XBitSet} with all of the first {@code n} bits set
      */
-    public static XBitSet all(final int n) {
-        final XBitSet result = new XBitSet(n);
+    public static XBitSet all(int n) {
+        XBitSet result = new XBitSet(n);
         for (int i = 0; i < n; i++) {
             result.set(i);
         }
@@ -84,21 +84,9 @@ public class XBitSet extends BitSet
     }
 
 
-    public static XBitSet largest(final Iterable<? extends XBitSet> col) {
-        XBitSet largest = null;
-        for (final XBitSet x : col) {
-            if (largest == null ||
-                    cardinalityComparator.compare(x, largest) > 0) {
-                largest = x;
-            }
-        }
-        return largest;
-    }
-
-
-    public static Set<XBitSet> convertAll(final Iterable<? extends XBitSet> sets, final int[] map) {
-        final Set<XBitSet> converted = new HashSet<>();
-        for (final XBitSet vs : sets) {
+    public static Set<XBitSet> convertAll(Iterable<? extends XBitSet> sets, int[] map) {
+        Set<XBitSet> converted = new HashSet<>();
+        for (XBitSet vs : sets) {
             converted.add(vs.convert(map));
         }
         return converted;
@@ -112,8 +100,8 @@ public class XBitSet extends BitSet
      * @return boolean indicating whether this {@code XBitSet} is a subset
      * of the argument {@code XBitSet}
      */
-    public boolean isSubset(final XBitSet set) {
-        final BitSet tmp = (BitSet) clone();
+    public boolean isSubset(XBitSet set) {
+        BitSet tmp = (BitSet) clone();
         tmp.andNot(set);
         return tmp.isEmpty();
     }
@@ -127,7 +115,7 @@ public class XBitSet extends BitSet
      * intersects with the argument {@code XBitSet}
      */
 
-    public boolean intersects(final XBitSet set) {
+    public boolean intersects(XBitSet set) {
         return super.intersects(set);
     }
 
@@ -139,8 +127,8 @@ public class XBitSet extends BitSet
      * @param set an {@code XBitSet}
      * @return the union {@code XBitSet}
      */
-    public XBitSet unionWith(final XBitSet set) {
-        final XBitSet result = (XBitSet) clone();
+    public XBitSet unionWith(XBitSet set) {
+        XBitSet result = (XBitSet) clone();
         result.or(set);
         return result;
     }
@@ -152,8 +140,8 @@ public class XBitSet extends BitSet
      * @param i the bit to be set
      * @return the resulting {@code XBitSet}
      */
-    public XBitSet addBit(final int i) {
-        final XBitSet result = (XBitSet) clone();
+    public XBitSet addBit(int i) {
+        XBitSet result = (XBitSet) clone();
         result.set(i);
         return result;
     }
@@ -165,8 +153,8 @@ public class XBitSet extends BitSet
      * @param i the bit to be cleared
      * @return the resulting {@code XBitSet}
      */
-    public XBitSet removeBit(final int i) {
-        final XBitSet result = (XBitSet) clone();
+    public XBitSet removeBit(int i) {
+        XBitSet result = (XBitSet) clone();
         result.clear(i);
         return result;
     }
@@ -178,8 +166,8 @@ public class XBitSet extends BitSet
      * @param set an {@code XBitSet}
      * @return the intersection {@code XBitSet}
      */
-    public XBitSet intersectWith(final XBitSet set) {
-        final XBitSet result = (XBitSet) clone();
+    public XBitSet intersectWith(XBitSet set) {
+        XBitSet result = (XBitSet) clone();
         result.and(set);
         return result;
     }
@@ -192,8 +180,8 @@ public class XBitSet extends BitSet
      * @param set an {@code XBitSet}
      * @return the difference {@code XBitSet}
      */
-    public XBitSet subtract(final XBitSet set) {
-        final XBitSet result = (XBitSet) clone();
+    public XBitSet subtract(XBitSet set) {
+        XBitSet result = (XBitSet) clone();
         result.andNot(set);
         return result;
     }
@@ -208,13 +196,13 @@ public class XBitSet extends BitSet
      * @return negative value if the target is smaller, positive if it is
      * larger, and zero if it equals the argument
      */
-    public int compareTo(final XBitSet set) {
-        final int l1 = length();
-        final int l2 = set.length();
+    public int compareTo(XBitSet set) {
+        int l1 = length();
+        int l2 = set.length();
         if (l1 != l2) {
             return l1 - l2;
         }
-        for (int i = l1 - 1; i >= 0; i--) {
+        for (int i = l1 - 1; 0 <= i; i--) {
             if (get(i) && !set.get(i)) return 1;
             else if (!get(i) && set.get(i)) return -1;
         }
@@ -233,10 +221,10 @@ public class XBitSet extends BitSet
      *                                   bit {@code a} set in the target.
      *                                   Nov 18, 2019 added by Hisao Tamaki.
      */
-    public XBitSet convert(final int[] conv) {
-        final XBitSet result = new XBitSet();
-        for (int v = nextSetBit(0); v >= 0; v = nextSetBit(v + 1)) {
-            if (conv[v] >= 0) {
+    public XBitSet convert(int[] conv) {
+        XBitSet result = new XBitSet();
+        for (int v = nextSetBit(0); 0 <= v; v = nextSetBit(v + 1)) {
+            if (0 <= conv[v]) {
                 result.set(conv[v]);
             }
         }
@@ -250,10 +238,11 @@ public class XBitSet extends BitSet
      * @return the array representation of the set
      */
     public int[] toArray() {
-        final int[] result = new int[cardinality()];
+        int[] result = new int[cardinality()];
         int k = 0;
-        for (int i = nextSetBit(0); i >= 0; i = nextSetBit(i + 1)) {
-            result[k++] = i;
+        for (int i = nextSetBit(0); 0 <= i; i = nextSetBit(i + 1)) {
+            result[k] = i;
+            k++;
         }
         return result;
     }
@@ -271,7 +260,7 @@ public class XBitSet extends BitSet
 
     @Override
     public boolean equals(Object o) {
-        return o instanceof XBitSet && compareTo((XBitSet) o) == 0;
+        return o instanceof XBitSet && 0 == this.compareTo((XBitSet) o);
     }
 
     /**
@@ -281,13 +270,13 @@ public class XBitSet extends BitSet
      */
     static class DescendingComparator implements Comparator<BitSet>, Serializable {
         @Override
-        public int compare(final BitSet s1, final BitSet s2) {
-            final int l1 = s1.length();
-            final int l2 = s2.length();
+        public int compare(BitSet s1, BitSet s2) {
+            int l1 = s1.length();
+            int l2 = s2.length();
             if (l1 != l2) {
                 return l1 - l2;
             }
-            for (int i = l1 - 1; i >= 0; i--) {
+            for (int i = l1 - 1; 0 <= i; i--) {
                 if (s1.get(i) && !s2.get(i)) return 1;
                 else if (!s1.get(i) && s2.get(i)) return -1;
             }
@@ -302,9 +291,9 @@ public class XBitSet extends BitSet
      */
     static class CardinalityComparator implements Comparator<BitSet>, Serializable {
         @Override
-        public int compare(final BitSet s1, final BitSet s2) {
-            final int c1 = s1.cardinality();
-            final int c2 = s2.cardinality();
+        public int compare(BitSet s1, BitSet s2) {
+            int c1 = s1.cardinality();
+            int c2 = s2.cardinality();
             if (c1 != c2) {
                 return c1 - c2;
             } else

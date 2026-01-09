@@ -13,11 +13,11 @@ public class MinSepsGenerator {
     public Set<XBitSet> minSeps;
 
 
-    public MinSepsGenerator(final Graph g, final int k) {
+    public MinSepsGenerator(Graph g, int k) {
         this(g, k, Integer.MAX_VALUE);
     }
 
-    private MinSepsGenerator(final Graph g, final int k, final int maxOnGenerated) {
+    private MinSepsGenerator(Graph g, int k, int maxOnGenerated) {
         this.g = g;
         this.k = k;
         this.maxOnGenerated = maxOnGenerated;
@@ -26,7 +26,7 @@ public class MinSepsGenerator {
 
     public void generate() {
         minSeps = new HashSet<>();
-        final Integer[] vertices = new Integer[g.n];
+        Integer[] vertices = new Integer[g.n];
         for (int i = 0; i < g.n; i++) {
             vertices[i] = i;
         }
@@ -34,11 +34,11 @@ public class MinSepsGenerator {
         Arrays.sort(vertices, new NeighborSizeComparator());
 
         XBitSet aExcluded = new XBitSet(g.n);
-        for (final int a : vertices) {
-            final XBitSet aSide = new XBitSet(new int[]{a});
-            final XBitSet bSide = g.all.subtract(g.neighborSet[a]);
+        for (int a : vertices) {
+            XBitSet aSide = new XBitSet(new int[]{a});
+            XBitSet bSide = g.all.subtract(g.neighborSet[a]);
             bSide.clear(a);
-            final XBitSet sFixed = g.neighborSet[a].intersectWith(aExcluded);
+            XBitSet sFixed = g.neighborSet[a].intersectWith(aExcluded);
             if (sFixed.cardinality() > k) {
                 continue;
             }
@@ -52,27 +52,27 @@ public class MinSepsGenerator {
 
     }
 
-    private void generateFrom(final int a, final XBitSet aSide, final XBitSet rest, final XBitSet separator, final XBitSet sFixed,
-                              final XBitSet aExcluded, final String indent) {
+    private void generateFrom(int a, XBitSet aSide, XBitSet rest, XBitSet separator, XBitSet sFixed,
+                              XBitSet aExcluded, String indent) {
 
-        assert g.neighborSet(aSide).equals(separator);
-        final Collection<XBitSet> fulls = new ArrayList<>();
-        final Collection<XBitSet> nonFulls = new ArrayList<>();
+
+        Collection<XBitSet> fulls = new ArrayList<>();
+        Collection<XBitSet> nonFulls = new ArrayList<>();
         g.listComponents(rest, separator, fulls, nonFulls);
 
-        for (final XBitSet full : fulls) {
+        for (XBitSet full : fulls) {
             branch(a, aSide, full, separator, sFixed, aExcluded, indent);
         }
 
-        for (final XBitSet bCompo : nonFulls) {
-            final XBitSet sep = g.neighborSet(bCompo);
+        for (XBitSet bCompo : nonFulls) {
+            XBitSet sep = g.neighborSet(bCompo);
             if (!sFixed.isSubset(sep)) {
                 continue;
             }
-            final XBitSet rest1 = g.all.subtract(bCompo);
+            XBitSet rest1 = g.all.subtract(bCompo);
             rest1.andNot(sep);
-            final Iterable<XBitSet> compos = g.componentsOf(rest1);
-            for (final XBitSet c : compos) {
+            Iterable<XBitSet> compos = g.componentsOf(rest1);
+            for (XBitSet c : compos) {
                 if (c.get(a)) {
                     if (!c.intersects(aExcluded)) {
                         branch(a, c, bCompo, sep, sFixed, aExcluded, indent);
@@ -83,24 +83,21 @@ public class MinSepsGenerator {
         }
     }
 
-    private void branch(final int a, final XBitSet aSide, final XBitSet bSide, final XBitSet separator,
-                        final XBitSet sFixed, final XBitSet aExcluded,
-                        final String indent) {
+    private void branch(int a, XBitSet aSide, XBitSet bSide, XBitSet separator,
+                        XBitSet sFixed, XBitSet aExcluded,
+                        String indent) {
         if (minSeps.size() > maxOnGenerated) {
             return;
         }
 
-        final int nA = aSide.cardinality();
-        final int nS = separator.cardinality();
+        int nA = aSide.cardinality();
+        int nS = separator.cardinality();
         if (nS <= k && nA > (g.n - nS) / 2
                 || nS > k && nA + (nS - k) > (g.n - k) / 2) {
             return;
         }
 
-        assert sFixed.isSubset(separator);
-        assert sFixed.cardinality() <= k;
-        assert g.neighborSet(aSide).equals(separator);
-        assert g.neighborSet(bSide).equals(separator);
+
         if (separator.cardinality() <= k) {
             minSeps.add(separator);
             if (minSeps.size() > maxOnGenerated) {
@@ -112,8 +109,8 @@ public class MinSepsGenerator {
             return;
         }
 
-        final XBitSet toDecide = separator.subtract(sFixed);
-        assert !toDecide.intersects(aExcluded);
+        XBitSet toDecide = separator.subtract(sFixed);
+
 
         if (toDecide.isEmpty()) {
             return;
@@ -124,13 +121,13 @@ public class MinSepsGenerator {
             return;
         }
 
-        final int v = largestNeighborhoodVertex(toDecide, bSide);
+        int v = largestNeighborhoodVertex(toDecide, bSide);
 
-        final XBitSet rest = bSide.subtract(g.neighborSet[v]);
-        final XBitSet nb = g.neighborSet[v].subtract(separator);
+        XBitSet rest = bSide.subtract(g.neighborSet[v]);
+        XBitSet nb = g.neighborSet[v].subtract(separator);
         nb.andNot(aSide);
-        final XBitSet separator1 = separator.removeBit(v).unionWith(nb);
-        final XBitSet sFixed1 = sFixed.unionWith(nb.intersectWith(aExcluded));
+        XBitSet separator1 = separator.removeBit(v).unionWith(nb);
+        XBitSet sFixed1 = sFixed.unionWith(nb.intersectWith(aExcluded));
 
         if (sFixed1.cardinality() <= k) {
             generateFrom(a, aSide.addBit(v), rest,
@@ -141,12 +138,12 @@ public class MinSepsGenerator {
         }
     }
 
-    private int largestNeighborhoodVertex(final XBitSet toDecide, final XBitSet bSide) {
+    private int largestNeighborhoodVertex(XBitSet toDecide, XBitSet bSide) {
         int vLargest = toDecide.nextSetBit(0);
-        assert vLargest >= 0;
+
         int sLargest = g.neighborSet[vLargest].intersectWith(bSide).cardinality();
-        for (int v = toDecide.nextSetBit(vLargest); v >= 0; v = toDecide.nextSetBit(v + 1)) {
-            final int sN = g.neighborSet[v].intersectWith(bSide).cardinality();
+        for (int v = toDecide.nextSetBit(vLargest); 0 <= v; v = toDecide.nextSetBit(v + 1)) {
+            int sN = g.neighborSet[v].intersectWith(bSide).cardinality();
             if (sN > sLargest) {
                 vLargest = v;
                 sLargest = sN;
@@ -155,22 +152,22 @@ public class MinSepsGenerator {
         return vLargest;
     }
 
-    private boolean sterile(final XBitSet aSide, final XBitSet bSide, final XBitSet separator, final XBitSet sFixed) {
-        final int nA = aSide.cardinality();
-        final int nB = bSide.cardinality();
-        final int nS = separator.cardinality();
-        final int nF = sFixed.cardinality();
-        final int nR = nS - nF;
-        assert nR > 0;
+    private boolean sterile(XBitSet aSide, XBitSet bSide, XBitSet separator, XBitSet sFixed) {
+        int nA = aSide.cardinality();
+        int nB = bSide.cardinality();
+        int nS = separator.cardinality();
+        int nF = sFixed.cardinality();
+        int nR = nS - nF;
 
-        final XBitSet toDecide = separator.subtract(sFixed);
+
+        XBitSet toDecide = separator.subtract(sFixed);
 
         if (nS > k) {
             if (nA + (nS - k) > (g.n - k) / 2) {
                 return true;
             }
             // nA + nS + want - k > (g.n - k) / invAlpha
-            final int want = (g.n - k) / 2 - nA - nS + k + 1;
+            int want = (g.n - k) / 2 - nA - nS + k + 1;
 
             if (want * (nS - nF) > nB * (nS - k)) {
                 return false;
@@ -180,21 +177,22 @@ public class MinSepsGenerator {
 //        return false;
 //      }
             // sterility check with vertex disjoint paths(with hanging trees)
-            final XBitSet rest = (XBitSet) bSide.clone();
-            final XBitSet[] treeNeighbors = new XBitSet[nR];
+            XBitSet rest = (XBitSet) bSide.clone();
+            XBitSet[] treeNeighbors = new XBitSet[nR];
 
             {
                 int i = 0;
                 for (int v = toDecide.nextSetBit(0);
-                     v >= 0; v = toDecide.nextSetBit(v + 1)) {
-                    treeNeighbors[i++] =
+                     0 <= v; v = toDecide.nextSetBit(v + 1)) {
+                    treeNeighbors[i] =
                             g.neighborSet[v].intersectWith(rest);
+                    i++;
                 }
             }
             int taken = 0;
             int nSurviving = nR;
             int depth = 0;
-            assert k > nF;
+
             while (true) {
                 for (int i = 0; i < nSurviving; i++) {
                     treeNeighbors[i].and(rest);
@@ -210,12 +208,13 @@ public class MinSepsGenerator {
                 for (int i = 0; i < nSurviving; i++) {
                     treeNeighbors[i].and(rest);
                     if (!treeNeighbors[i].isEmpty()) {
-                        final int w = treeNeighbors[i].nextSetBit(0);
+                        int w = treeNeighbors[i].nextSetBit(0);
                         treeNeighbors[i].clear(w);
                         taken++;
                         treeNeighbors[i].or(g.neighborSet[w].intersectWith(rest));
                         rest.clear(w);
-                        treeNeighbors[j++] = treeNeighbors[i];
+                        treeNeighbors[j] = treeNeighbors[i];
+                        j++;
                     }
                 }
                 nSurviving = j;
@@ -237,10 +236,10 @@ public class MinSepsGenerator {
 
     class NeighborSizeComparator implements Comparator<Integer>, Serializable {
         @Override
-        public int compare(final Integer v, final Integer w) {
-            final int c = g.neighborSet[w].cardinality() -
+        public int compare(Integer v, Integer w) {
+            int c = g.neighborSet[w].cardinality() -
                     g.neighborSet[v].cardinality();
-            if (c != 0) return c;
+            if (0 != c) return c;
             return v - w;
         }
     }

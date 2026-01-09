@@ -5,12 +5,12 @@ public class Value implements Comparable<Value> {
     public int width;
     private int rigidity;
 
-    public Value(final int width, final int rigidity) {
+    public Value(int width, int rigidity) {
         this.width = width;
         this.rigidity = rigidity;
     }
 
-    public void add(final Value v) {
+    public void add(Value v) {
         if (v.width > width) {
             width = v.width;
             rigidity = v.rigidity;
@@ -20,7 +20,7 @@ public class Value implements Comparable<Value> {
     }
 
     @Override
-    public int compareTo(final Value v) {
+    public int compareTo(Value v) {
         if (width != v.width) {
             return width - v.width;
         }
@@ -36,8 +36,8 @@ public class Value implements Comparable<Value> {
     }
 
     @Override
-    public boolean equals(final Object x) {
-        final Value val = (Value) x;
+    public boolean equals(Object x) {
+        Value val = (Value) x;
         return width == val.width && rigidity == val.rigidity;
     }
 }

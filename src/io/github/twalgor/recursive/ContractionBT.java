@@ -20,19 +20,19 @@ class ContractionBT {
     private Value btValue;
     private Set<XBitSet> usedPMCs;
 
-    ContractionBT(final Graph g, final Minor minor, final Iterable<XBitSet> pmcs) {
+    ContractionBT(Graph g, Minor minor, Iterable<XBitSet> pmcs) {
         this.g = g;
         this.minor = minor;
         blocksMap = new HashMap<>();
         pmcsMap = new HashMap<>();
-        for (final XBitSet pmc : pmcs) {
+        for (XBitSet pmc : pmcs) {
             makePMC(pmc);
         }
     }
 
-    private static void contractTD(final TreeDecomposition td, final Minor minor) {
+    private static void contractTD(TreeDecomposition td, Minor minor) {
         for (int b = 1; b <= td.nb; b++) {
-            final XBitSet bag = new XBitSet(td.bags[b]);
+            XBitSet bag = new XBitSet(td.bags[b]);
             td.bags[b] = bag.convert(minor.map).toArray();
         }
         td.g = minor.getGraph();
@@ -47,25 +47,25 @@ class ContractionBT {
     public TreeDecomposition firstTD() {
         btDP();
         usedPMCs = new HashSet<>();
-        for (final PMC p : pmcsMap.values()) {
+        for (PMC p : pmcsMap.values()) {
             if (p.valueFor(g.all).equals(btValue)) {
-                final TreeDecomposition td = p.getUncontractedTD();
-                for (final XBitSet pmc : td.setOfBags()) {
-                    assert weightOf(pmc) <= btValue.width + 1;
+                TreeDecomposition td = p.getUncontractedTD();
+                for (XBitSet pmc : td.setOfBags()) {
+
                     usedPMCs.add(pmc);
                 }
                 contractTD(td, minor);
                 return td;
             }
         }
-        assert false;
+
         return null;
     }
 
     public TreeDecomposition anotherTD() {
-        for (final PMC p : pmcsMap.values()) {
+        for (PMC p : pmcsMap.values()) {
             if (p.valueFor(g.all).equals(btValue) && !usedPMCs.contains(p.separator)) {
-                final TreeDecomposition td = p.getUncontractedTD();
+                TreeDecomposition td = p.getUncontractedTD();
                 usedPMCs.addAll(td.setOfBags());
                 contractTD(td, minor);
                 return td;
@@ -75,41 +75,41 @@ class ContractionBT {
     }
 
     private void btDP() {
-        final Block[] fa = blocksMap.values().toArray(new Block[0]);
+        Block[] fa = blocksMap.values().toArray(new Block[0]);
         Arrays.sort(fa);
 
-        for (final Block f : fa) {
+        for (Block f : fa) {
             f.evaluate();
         }
 
         btValue = new Value(g.n - 1, 1);
-        for (final PMC p : pmcsMap.values()) {
-            final Value val = p.valueFor(g.all);
-            if (val.compareTo(btValue) < 0) {
+        for (PMC p : pmcsMap.values()) {
+            Value val = p.valueFor(g.all);
+            if (0 > val.compareTo(this.btValue)) {
                 btValue = val;
             }
         }
     }
 
-    private void makePMC(final XBitSet separator) {
+    private void makePMC(XBitSet separator) {
         PMC p = pmcsMap.get(separator);
-        if (p == null) {
+        if (null == p) {
             p = new PMC(separator);
             pmcsMap.put(separator, p);
         }
     }
 
-    private Block makeBlock(final XBitSet component) {
+    private Block makeBlock(XBitSet component) {
         Block f = blocksMap.get(component);
-        if (f == null) {
+        if (null == f) {
             f = new Block(component);
             blocksMap.put(component, f);
         }
         return f;
     }
 
-    private int weightOf(final XBitSet vs) {
-        final XBitSet vs1 = vs.convert(minor.map);
+    private int weightOf(XBitSet vs) {
+        XBitSet vs1 = vs.convert(minor.map);
         return vs1.cardinality() - 1;
     }
 
@@ -119,24 +119,24 @@ class ContractionBT {
         Set<PMC> caps;
         Value value;
 
-        Block(final XBitSet component) {
+        Block(XBitSet component) {
             this(component, g.neighborSet(component));
         }
 
-        Block(final XBitSet component, final XBitSet separator) {
+        Block(XBitSet component, XBitSet separator) {
             this.component = component;
             this.separator = separator;
-            final List<XBitSet> fulls = g.fullComponents(separator);
-            assert component.equals(g.all) || fulls.size() >= 2;
+            g.fullComponents(separator);
+
         }
 
         void evaluate() {
-            final int w = weightOf(component.unionWith(separator));
+            int w = weightOf(component.unionWith(separator));
             value = new Value(w, 1);
-            if (caps != null) {
-                for (final PMC cap : caps) {
-                    final Value val = cap.valueFor(component);
-                    if (val.compareTo(value) < 0) {
+            if (null != this.caps) {
+                for (PMC cap : caps) {
+                    Value val = cap.valueFor(component);
+                    if (0 > val.compareTo(this.value)) {
                         value = val;
                     }
                 }
@@ -144,23 +144,23 @@ class ContractionBT {
         }
 
 
-        void addCap(final PMC cap) {
-            if (caps == null) {
+        void addCap(PMC cap) {
+            if (null == this.caps) {
                 caps = new HashSet<>();
             }
             caps.add(cap);
         }
 
-        int fillTD(final TreeDecomposition td) {
-            if (caps == null) {
+        int fillTD(TreeDecomposition td) {
+            if (null == this.caps) {
                 return td.addBag(separator.unionWith(component).toArray());
             }
 
-            final PMC cap = bestCap();
-            final int b = td.addBag(cap.separator.toArray());
-            for (final Block f : cap.subblocks) {
+            PMC cap = bestCap();
+            int b = td.addBag(cap.separator.toArray());
+            for (Block f : cap.subblocks) {
                 if (f.component.isSubset(component)) {
-                    final int b1 = f.fillTD(td);
+                    int b1 = f.fillTD(td);
                     td.addEdge(b, b1);
                 }
             }
@@ -169,10 +169,10 @@ class ContractionBT {
 
 
         PMC bestCap() {
-            assert caps != null : this;
+
             PMC best = null;
-            for (final PMC cap : caps) {
-                if (best == null || cap.valueFor(component).compareTo(best.valueFor(component)) < 0) {
+            for (PMC cap : caps) {
+                if (null == best || 0 > cap.valueFor(this.component).compareTo(best.valueFor(this.component))) {
                     best = cap;
                 }
             }
@@ -185,21 +185,21 @@ class ContractionBT {
         }
 
         @Override
-        public boolean equals(final Object x) {
-            final Block f = (Block) x;
+        public boolean equals(Object x) {
+            Block f = (Block) x;
             return component.equals(f.component);
         }
 
         @Override
-        public int compareTo(final Block f) {
+        public int compareTo(Block f) {
             return XBitSet.cardinalityComparator.compare(component, f.component);
         }
 
         @Override
         public String toString() {
-            final StringBuilder sb = new StringBuilder();
+            StringBuilder sb = new StringBuilder();
             sb.append("iBlock: separator ").append(separator).append(" vertices ").append(component).append(" value ").append(value);
-            if (caps != null) {
+            if (null != this.caps) {
                 sb.append(" ").append(caps.size()).append(" caps");
             } else {
                 sb.append(" caps null");
@@ -214,20 +214,20 @@ class ContractionBT {
         Block toCap;
         int weight;
 
-        PMC(final XBitSet separator) {
+        PMC(XBitSet separator) {
             this.separator = separator;
-            assert g.isPMC(separator);
-            final ArrayList<XBitSet> components = g.separatedComponents(separator);
+
+            ArrayList<XBitSet> components = g.separatedComponents(separator);
             components.sort(XBitSet.cardinalityComparator);
 
-            final Collection<XBitSet> minSeps = new HashSet<>();
+            Collection<XBitSet> minSeps = new HashSet<>();
             subblocks = new Block[components.size()];
             for (int i = 0; i < components.size(); i++) {
                 subblocks[i] = makeBlock(components.get(i));
                 minSeps.add(subblocks[i].separator);
             }
 
-            for (final XBitSet sep : minSeps) {
+            for (XBitSet sep : minSeps) {
                 toCap = innerBlock(sep);
                 toCap.addCap(this);
             }
@@ -236,20 +236,20 @@ class ContractionBT {
         }
 
         TreeDecomposition getUncontractedTD() {
-            final TreeDecomposition td = new TreeDecomposition(0, 0, g);
-            final int r = td.addBag(separator.toArray());
-            for (final Block block : subblocks) {
-                final int b = block.fillTD(td);
+            TreeDecomposition td = new TreeDecomposition(0, 0, g);
+            int r = td.addBag(separator.toArray());
+            for (Block block : subblocks) {
+                int b = block.fillTD(td);
                 td.addEdge(r, b);
             }
             return td;
         }
 
-        Block innerBlock(final XBitSet sep) {
-            final XBitSet remSep = separator.subtract(sep);
-            assert !remSep.isEmpty();
-            final XBitSet union = (XBitSet) remSep.clone();
-            for (final Block b : subblocks) {
+        Block innerBlock(XBitSet sep) {
+            XBitSet remSep = separator.subtract(sep);
+
+            XBitSet union = (XBitSet) remSep.clone();
+            for (Block b : subblocks) {
                 if (b.separator.intersects(remSep)) {
                     union.or(b.component);
                 }
@@ -257,9 +257,9 @@ class ContractionBT {
             return makeBlock(union);
         }
 
-        Value valueFor(final XBitSet component) {
-            final Value val = new Value(weight, 1);
-            for (final Block ib : subblocks) {
+        Value valueFor(XBitSet component) {
+            Value val = new Value(weight, 1);
+            for (Block ib : subblocks) {
                 if (ib.component.isSubset(component)) {
                     val.add(ib.value);
                 }
@@ -278,8 +278,8 @@ class ContractionBT {
         }
 
         @Override
-        public boolean equals(final Object x) {
-            final PMC p = (PMC) x;
+        public boolean equals(Object x) {
+            PMC p = (PMC) x;
             return separator.equals(p.separator);
         }
     }

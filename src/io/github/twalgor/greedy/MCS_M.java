@@ -10,15 +10,15 @@ public class MCS_M {
     private final Graph g;
 
 
-    public MCS_M(final Graph g) {
+    public MCS_M(Graph g) {
         this.g = g;
     }
 
-    private static boolean isLBSimplicial(final int v, final Graph h, final XBitSet removed) {
-        final XBitSet sep = h.neighborSet[v].unionWith(removed);
+    private static boolean isLBSimplicial(int v, Graph h, XBitSet removed) {
+        XBitSet sep = h.neighborSet[v].unionWith(removed);
         sep.set(v);
-        final Iterable<XBitSet> components = h.separatedComponents(sep);
-        for (final XBitSet compo : components) {
+        Iterable<XBitSet> components = h.separatedComponents(sep);
+        for (XBitSet compo : components) {
             if (!h.isClique(h.neighborSet(compo).subtract(removed))) {
                 return false;
             }
@@ -31,7 +31,7 @@ public class MCS_M {
         while (removed.cardinality() < g.n) {
 //      System.out.println("removed = " + Util.vertexSetToShortString(removed));
             order();
-            final XBitSet toRemove = new XBitSet(g.n);
+            XBitSet toRemove = new XBitSet(g.n);
             for (int v = removed.nextClearBit(0); v < g.n; v = removed.nextClearBit(v + 1)) {
                 if (isLBSimplicial(v, g, removed)) {
                     toRemove.set(v);
@@ -43,10 +43,10 @@ public class MCS_M {
 
     private void order() {
         Graph h1 = g.copy();
-        final int[] ord = new int[g.n];
-        final XBitSet[] set = new XBitSet[g.n + 1];
-        final XBitSet[] nb = new XBitSet[g.n];
-        final XBitSet[] nbOrd = new XBitSet[g.n];
+        int[] ord = new int[g.n];
+        XBitSet[] set = new XBitSet[g.n + 1];
+        XBitSet[] nb = new XBitSet[g.n];
+        XBitSet[] nbOrd = new XBitSet[g.n];
         set[0] = (XBitSet) g.all.clone();
         for (int i = 1; i <= g.n; i++) {
             set[i] = new XBitSet(g.n);
@@ -58,9 +58,9 @@ public class MCS_M {
         Set<XBitSet> maxCliques = new HashSet<>();
         Set<XBitSet> minSeps = new HashSet<>();
         int j = 0;
-        final XBitSet remaining = (XBitSet) g.all.clone();
-        for (int i = g.n - 1; i >= 0; i--) {
-            final int v = set[j].nextSetBit(0);
+        XBitSet remaining = (XBitSet) g.all.clone();
+        for (int i = g.n - 1; 0 <= i; i--) {
+            int v = set[j].nextSetBit(0);
             ord[i] = v;
             nbOrd[i] = nb[v];
             if (i < g.n - 1 && nbOrd[i + 1].cardinality() >= nbOrd[i].cardinality()) {
@@ -71,16 +71,16 @@ public class MCS_M {
             remaining.clear(v);
             set[nb[v].cardinality()].clear(v);
 
-            final XBitSet nbv = g.neighborSet[v].intersectWith(remaining);
-            final int weight0 = nb[v].cardinality();
-            final XBitSet passable = new XBitSet(g.n);
+            XBitSet nbv = g.neighborSet[v].intersectWith(remaining);
+            int weight0 = nb[v].cardinality();
+            XBitSet passable = new XBitSet(g.n);
             for (int h = 0; h < weight0; h++) {
                 passable.or(set[h]);
-                final XBitSet reachable = nbv.intersectWith(passable);
+                XBitSet reachable = nbv.intersectWith(passable);
                 XBitSet toScan = reachable;
                 while (!toScan.isEmpty()) {
-                    final XBitSet save = (XBitSet) reachable.clone();
-                    for (int w = toScan.nextSetBit(0); w > 0; w = toScan.nextSetBit(w + 1)) {
+                    XBitSet save = (XBitSet) reachable.clone();
+                    for (int w = toScan.nextSetBit(0); 0 < w; w = toScan.nextSetBit(w + 1)) {
                         reachable.or(g.neighborSet[w].intersectWith(passable));
                         nbv.or(g.neighborSet[w].intersectWith(remaining).subtract(passable));
                     }
@@ -88,14 +88,14 @@ public class MCS_M {
                 }
             }
 
-            for (int w = nbv.nextSetBit(0); w >= 0; w = nbv.nextSetBit(w + 1)) {
+            for (int w = nbv.nextSetBit(0); 0 <= w; w = nbv.nextSetBit(w + 1)) {
                 h1.addEdge(w, v);
                 set[nb[w].cardinality()].clear(w);
                 nb[w].set(i);
                 set[nb[w].cardinality()].set(w);
             }
             j++;
-            while (j >= 0 && set[j].isEmpty()) {
+            while (0 <= j && set[j].isEmpty()) {
                 j--;
             }
         }

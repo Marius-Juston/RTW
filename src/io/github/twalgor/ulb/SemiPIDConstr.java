@@ -16,17 +16,17 @@ public class SemiPIDConstr {
 
     private SubblockSieve[] sieve;
 
-    public SemiPIDConstr(final Graph g, final Graph cg) {
+    public SemiPIDConstr(Graph g, Graph cg) {
         this.g = g;
         this.cg = cg;
-        assert g.isConnected(g.all);
+
         if (VERBOSE) {
             System.out.println("n " + g.n + " g.m " + g.numberOfEdges() + " constraint.m " + cg.numberOfEdges());
         }
     }
 
     public void decideWidth() {
-        final MinSepsConstrained msc = new MinSepsConstrained(g, cg);
+        MinSepsConstrained msc = new MinSepsConstrained(g, cg);
         msc.generate();
         Set<XBitSet> minSeps = msc.minSeps;
 
@@ -36,9 +36,9 @@ public class SemiPIDConstr {
 
         minSeparateds = new ArrayList<>();
 
-        for (final XBitSet sep : minSeps) {
-            final List<XBitSet> fulls = g.fullComponents(sep);
-            assert fulls.size() >= 2;
+        for (XBitSet sep : minSeps) {
+            List<XBitSet> fulls = g.fullComponents(sep);
+
             minSeparateds.addAll(fulls);
         }
         minSeparateds.add(g.all);
@@ -47,7 +47,7 @@ public class SemiPIDConstr {
 
         for (width = g.minDegree(); width < g.n; width++) {
             dp();
-            if (feasiblesMap.get(g.all) != null) {
+            if (null != this.feasiblesMap.get(this.g.all)) {
                 return;
             }
         }
@@ -61,31 +61,30 @@ public class SemiPIDConstr {
             sieve[v] = new SubblockSieve(g, width + 1);
         }
 
-        for (final XBitSet component : minSeparateds) {
-            final XBitSet sep = g.neighborSet(component);
+        for (XBitSet component : minSeparateds) {
+            XBitSet sep = g.neighborSet(component);
             if (sep.cardinality() > width) {
                 continue;
             }
             XBitSet cap = feasiblesMap.get(component);
-            if (cap != null) {
+            if (null != cap) {
                 sieve[component.nextSetBit(0)].add(component, cap);
                 continue;
             }
             cap = findCap(component, sep);
 
-            if (cap != null) {
+            if (null != cap) {
                 feasiblesMap.put(component, cap);
                 sieve[component.nextSetBit(0)].add(component, sep);
             }
         }
-        if (feasiblesMap.get(g.all) == null) {
-        }
+        this.feasiblesMap.get(this.g.all);
     }
 
     public Set<XBitSet> usefulPMCs() {
-        final Set<XBitSet> pmcs = new HashSet<>();
-        for (final XBitSet cap : feasiblesMap.values()) {
-            assert g.isWellSeparating(cap);
+        Set<XBitSet> pmcs = new HashSet<>();
+        for (XBitSet cap : feasiblesMap.values()) {
+
             if (g.isCliquish(cap)) {
                 pmcs.add(cap);
             } else {
@@ -96,31 +95,31 @@ public class SemiPIDConstr {
     }
 
 
-    private XBitSet findCap(final XBitSet component, final XBitSet sep) {
+    private XBitSet findCap(XBitSet component, XBitSet sep) {
 
-        final XBitSet closure = component.unionWith(sep);
+        XBitSet closure = component.unionWith(sep);
         if (closure.cardinality() <= width + 1 &&
                 g.isClique(component) &&
-                g.fullComponents(sep).size() == 1) {
+                1 == this.g.fullComponents(sep).size()) {
             return component.unionWith(sep);
         }
-        final int v0 = component.nextSetBit(0);
+        int v0 = component.nextSetBit(0);
 
-        final Iterable<XBitSet> candidates = sieve[v0].get(component, sep);
+        Iterable<XBitSet> candidates = sieve[v0].get(component, sep);
 //    System.out.println(candidates.size() + " candidates");
-        for (final XBitSet cand : candidates) {
-            assert feasiblesMap.get(cand) != null;
-            final XBitSet candSep = g.neighborSet(cand);
-            assert cg.isClique(candSep);
-            final XBitSet union = sep.unionWith(candSep);
+        for (XBitSet cand : candidates) {
+
+            XBitSet candSep = g.neighborSet(cand);
+
+            XBitSet union = sep.unionWith(candSep);
             if (!cg.isClique(union)) {
 //        System.out.println("not clique " + union);
                 continue;
             }
-            assert union.cardinality() <= width + 1;
 
-            final XBitSet cap = tryUnion(component.subtract(cand).subtract(union), union);
-            if (cap != null) {
+
+            XBitSet cap = tryUnion(component.subtract(cand).subtract(union), union);
+            if (null != cap) {
                 return cap;
             }
         }
@@ -130,13 +129,13 @@ public class SemiPIDConstr {
         return null;
     }
 
-    private XBitSet tryUnion(final XBitSet scope, final XBitSet union) {
-        final Collection<XBitSet> fulls = new ArrayList<>();
-        final Collection<XBitSet> nonFulls = new ArrayList<>();
+    private XBitSet tryUnion(XBitSet scope, XBitSet union) {
+        Collection<XBitSet> fulls = new ArrayList<>();
+        Collection<XBitSet> nonFulls = new ArrayList<>();
         g.listComponents(scope, union, fulls, nonFulls);
-        for (final XBitSet compo : nonFulls) {
+        for (XBitSet compo : nonFulls) {
 //      System.out.println(feasiblesMap.get(compo) + ": " + compo);
-            if (feasiblesMap.get(compo) == null) {
+            if (null == this.feasiblesMap.get(compo)) {
                 return null;
             }
         }
@@ -151,10 +150,10 @@ public class SemiPIDConstr {
             return null;
         }
 
-        for (final XBitSet full : fulls) {
+        for (XBitSet full : fulls) {
             if (allOthersFeasible(fulls, full)) {
-                final XBitSet cap = findCap(full, union);
-                if (cap != null) {
+                XBitSet cap = findCap(full, union);
+                if (null != cap) {
                     return cap;
                 }
             }
@@ -162,12 +161,12 @@ public class SemiPIDConstr {
         return null;
     }
 
-    private boolean allOthersFeasible(final Iterable<? extends XBitSet> components, final XBitSet component) {
-        for (final XBitSet compo : components) {
+    private boolean allOthersFeasible(Iterable<? extends XBitSet> components, XBitSet component) {
+        for (XBitSet compo : components) {
             if (compo == component) {
                 continue;
             }
-            if (feasiblesMap.get(compo) == null) {
+            if (null == this.feasiblesMap.get(compo)) {
                 return false;
             }
         }

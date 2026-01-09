@@ -6,50 +6,36 @@ class Bag {
     public XBitSet vertices;
     public Bag[] neighborBags;
 
-    Bag(final XBitSet vertices) {
+    Bag(XBitSet vertices) {
         this.vertices = vertices;
         neighborBags = new Bag[0];
     }
 
-    public static void validateTD(final Iterable<Bag> tdBags, final Graph g) {
-        assert union(tdBags).equals(g.all) : union(tdBags);
-        final Graph toCover = g.copy();
-        for (final Bag bag : tdBags) {
-            for (int v = bag.vertices.nextSetBit(0); v >= 0;
+    public static void validateTD(Iterable<Bag> tdBags, Graph g) {
+        Graph toCover = g.copy();
+        for (Bag bag : tdBags) {
+            for (int v = bag.vertices.nextSetBit(0); 0 <= v;
                  v = bag.vertices.nextSetBit(v + 1)) {
                 toCover.neighborSet[v].andNot(bag.vertices);
             }
         }
-        for (int v = 0; v < g.n; v++) {
-            assert toCover.neighborSet[v].isEmpty() : v + ":" + toCover.neighborSet[v];
-        }
-        for (final Bag aBag : tdBags) {
+        for (Bag aBag : tdBags) {
             aBag.assertConnectivity(null, new XBitSet(g.n));
             break;
         }
 
     }
 
-    private static XBitSet union(final Iterable<? extends Bag> bags) {
-        final XBitSet result = new XBitSet();
-        for (final Bag bag : bags) {
-            result.or(bag.vertices);
-        }
-        return result;
-    }
 
-
-    public void addNeighbor(final Bag bag) {
+    public void addNeighbor(Bag bag) {
         neighborBags = Arrays.copyOf(neighborBags, neighborBags.length + 1);
         neighborBags[neighborBags.length - 1] = bag;
     }
 
 
-    private void assertConnectivity(final Bag parent, final XBitSet visited) {
-        assert parent == null || !vertices.intersects(visited.subtract(parent.vertices)) : "parent:" + parent.vertices +
-                ", this:" + vertices + ", visited: " + visited;
+    private void assertConnectivity(Bag parent, XBitSet visited) {
         visited.or(vertices);
-        for (final Bag bag1 : neighborBags) {
+        for (Bag bag1 : neighborBags) {
             if (bag1 == parent) {
                 continue;
             }

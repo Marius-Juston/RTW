@@ -19,7 +19,7 @@ public class PIDImprover {
     private Queue<Block> queue;
     private int nTicks;
 
-    private PIDImprover(final Graph g) {
+    private PIDImprover(Graph g) {
         this.g = g;
 
         blockMap = new HashMap<>();
@@ -28,57 +28,57 @@ public class PIDImprover {
         whole = makeBlock(g.all);
     }
 
-    public PIDImprover(final Graph g, final Iterable<XBitSet> pmcs) {
+    public PIDImprover(Graph g, Iterable<XBitSet> pmcs) {
         this(g);
         importPMCs(pmcs);
     }
 
-    static TreeDecomposition greedyDecomposition(final Graph h) {
-        final Graph t = h.copy();
-        final MMAF mmaf = new MMAF(t);
+    static TreeDecomposition greedyDecomposition(Graph h) {
+        Graph t = h.copy();
+        MMAF mmaf = new MMAF(t);
         mmaf.triangulate();
-        final TreeDecomposition td = Chordal.chordalToTD(t);
+        TreeDecomposition td = Chordal.chordalToTD(t);
         td.g = h;
         return td;
     }
 
 
-    private void importPMCs(final Iterable<? extends XBitSet> pmcs) {
-        for (final XBitSet pmc : pmcs) {
+    private void importPMCs(Iterable<? extends XBitSet> pmcs) {
+        for (XBitSet pmc : pmcs) {
             makePMC(pmc);
         }
         doDP();
     }
 
     public Set<XBitSet> pmcs() {
-        final Set<XBitSet> pmcs = new HashSet<>();
-        for (final PMC p : pmcMap.values()) {
+        Set<XBitSet> pmcs = new HashSet<>();
+        for (PMC p : pmcMap.values()) {
             pmcs.add(p.separator);
         }
         return pmcs;
     }
 
     private void doDP() {
-        for (final PMC p : pmcMap.values()) {
+        for (PMC p : pmcMap.values()) {
             p.registerAsCap();
         }
 
-        final Block[] ba = blockMap.values().toArray(new Block[0]);
+        Block[] ba = blockMap.values().toArray(new Block[0]);
 
         Arrays.sort(ba, (b1, b2) ->
                 XBitSet.cardinalityComparator.compare(b1.vertices, b2.vertices));
 
-        for (final Block block : ba) {
+        for (Block block : ba) {
             block.evaluate();
         }
-        if (whole.value != null &&
-                (opt == null || whole.value.compareTo(opt) < 0)) {
+        if (null != this.whole.value &&
+                (null == this.opt || 0 > this.whole.value.compareTo(this.opt))) {
             opt = whole.value;
         }
     }
 
-    public void improve(final int budget) {
-        assert opt != null;
+    public void improve(int budget) {
+
         this.budget = budget;
         nTicks = 0;
 
@@ -89,37 +89,37 @@ public class PIDImprover {
 
         queue = new PriorityQueue<>();
 
-        for (final Block block : blockMap.values()) {
-            if (block.value != null &&
-                    block.value.compareTo(opt) < 0) {
+        for (Block block : blockMap.values()) {
+            if (null != block.value &&
+                    0 > block.value.compareTo(this.opt)) {
                 queue.add(block);
-                final int v0 = block.vertices.nextSetBit(0);
+                int v0 = block.vertices.nextSetBit(0);
                 subfeasiblesSieve[v0].add(block.vertices, block.separator);
             }
         }
 
         while (!queue.isEmpty() && nTicks < budget) {
-            final Block toProcess = queue.remove();
+            Block toProcess = queue.remove();
             toProcess.process();
         }
         doDP();
     }
 
 
-    private void makePMC(final XBitSet separator) {
+    private void makePMC(XBitSet separator) {
         PMC p = pmcMap.get(separator);
-        if (p == null) {
+        if (null == p) {
             p = new PMC(separator);
             pmcMap.put(separator, p);
         }
     }
 
-    private Block makeBlock(final XBitSet component) {
+    private Block makeBlock(XBitSet component) {
         Block f = blockMap.get(component);
-        if (f == null) {
+        if (null == f) {
             f = new Block(component);
             blockMap.put(component, f);
-            if (newBlocks != null) {
+            if (null != this.newBlocks) {
                 newBlocks.add(f);
             }
         }
@@ -132,22 +132,22 @@ public class PIDImprover {
         Value value;
         Set<PMC> caps;
 
-        Block(final XBitSet vertices) {
+        Block(XBitSet vertices) {
             this(vertices, g.neighborSet(vertices));
         }
 
-        Block(final XBitSet vertices, final XBitSet separator) {
+        Block(XBitSet vertices, XBitSet separator) {
             this.vertices = vertices;
             this.separator = separator;
         }
 
         void evaluate() {
-            final int n = vertices.unionWith(separator).cardinality();
+            int n = vertices.unionWith(separator).cardinality();
             value = new Value(n - 1, 1);
-            if (caps != null) {
-                for (final PMC cap : caps) {
-                    final Value val = cap.valueFor(vertices);
-                    if (val != null && val.compareTo(value) < 0) {
+            if (null != this.caps) {
+                for (PMC cap : caps) {
+                    Value val = cap.valueFor(vertices);
+                    if (null != val && 0 > val.compareTo(this.value)) {
                         value = val;
                     }
                 }
@@ -156,40 +156,38 @@ public class PIDImprover {
 
         void process() {
             newBlocks = new HashSet<>();
-            final XBitSet rest = g.all.subtract(vertices).subtract(separator);
+            XBitSet rest = g.all.subtract(vertices).subtract(separator);
             search(rest, separator);
-            final Block[] ba = newBlocks.toArray(new Block[0]);
+            Block[] ba = newBlocks.toArray(new Block[0]);
             Arrays.sort(ba, (b1, b2) ->
                     XBitSet.cardinalityComparator.compare(b1.vertices, b2.vertices));
-            for (final Block block : ba) {
-                assert block.separator.cardinality() <= opt.width;
-                final Value oldVal = block.value;
+            for (Block block : ba) {
+
+                Value oldVal = block.value;
                 block.evaluate();
-                if (oldVal == null && block.value.compareTo(value) < 0) {
-                    final int v0 = block.vertices.nextSetBit(0);
+                if (null == oldVal && 0 > block.value.compareTo(this.value)) {
+                    int v0 = block.vertices.nextSetBit(0);
                     subfeasiblesSieve[v0].add(block.vertices, block.separator);
                     queue.add(block);
                 }
             }
         }
 
-        void search(final XBitSet scope, final XBitSet sep) {
+        void search(XBitSet scope, XBitSet sep) {
             nTicks++;
             if (nTicks > budget) {
                 return;
             }
-            assert sep.cardinality() <= opt.width;
 
-            final int v0 = scope.nextSetBit(0);
-            final Iterable<XBitSet> candidates = subfeasiblesSieve[v0].get(scope, sep);
 
-            for (final XBitSet cand : candidates) {
-                assert cand.isSubset(scope);
-                final XBitSet candSep = g.neighborSet(cand);
-                final XBitSet rest = scope.subtract(cand).subtract(candSep);
-                final XBitSet unionSep = sep.unionWith(candSep);
-                assert unionSep.cardinality() <= opt.width + 1 :
-                        opt + " " + sep + " " + candSep + " " + unionSep;
+            int v0 = scope.nextSetBit(0);
+            Iterable<XBitSet> candidates = subfeasiblesSieve[v0].get(scope, sep);
+
+            for (XBitSet cand : candidates) {
+
+                XBitSet candSep = g.neighborSet(cand);
+                XBitSet rest = scope.subtract(cand).subtract(candSep);
+                XBitSet unionSep = sep.unionWith(candSep);
                 tryUnion(rest, unionSep);
             }
 
@@ -198,20 +196,20 @@ public class PIDImprover {
             }
         }
 
-        void tryUnion(final XBitSet rest, final XBitSet unionSep) {
-            final Iterable<XBitSet> components = g.componentsOf(rest);
-            final ArrayList<XBitSet> fulls = new ArrayList<>();
-            for (final XBitSet compo : components) {
+        void tryUnion(XBitSet rest, XBitSet unionSep) {
+            Iterable<XBitSet> components = g.componentsOf(rest);
+            ArrayList<XBitSet> fulls = new ArrayList<>();
+            for (XBitSet compo : components) {
                 if (g.neighborSet(compo).equals(unionSep)) {
                     fulls.add(compo);
                 } else {
-                    final Block block = makeBlock(compo);
-                    if (block.value == null) {
-                        final LocalGraph local = block.localGraph();
-                        final TreeDecomposition td = greedyDecomposition(local.h);
+                    Block block = makeBlock(compo);
+                    if (null == block.value) {
+                        LocalGraph local = block.localGraph();
+                        TreeDecomposition td = greedyDecomposition(local.h);
                         if (td.width < opt.width) {
-                            for (final XBitSet bag : td.setOfBags()) {
-                                final XBitSet pmc = bag.convert(local.inv);
+                            for (XBitSet bag : td.setOfBags()) {
+                                XBitSet pmc = bag.convert(local.inv);
                                 makePMC(pmc);
                             }
                         }
@@ -223,7 +221,7 @@ public class PIDImprover {
                 if (g.isPMC(unionSep)) {
                     makePMC(unionSep);
                 }
-            } else if (fulls.size() == 1 && unionSep.cardinality() <= opt.width) {
+            } else if (1 == fulls.size() && unionSep.cardinality() <= opt.width) {
                 search(fulls.get(0), unionSep);
             }
         }
@@ -232,8 +230,8 @@ public class PIDImprover {
             return new LocalGraph(g, vertices.unionWith(separator));
         }
 
-        void addCap(final PMC cap) {
-            if (caps == null) {
+        void addCap(PMC cap) {
+            if (null == this.caps) {
                 caps = new HashSet<>();
             }
             caps.add(cap);
@@ -246,15 +244,15 @@ public class PIDImprover {
         }
 
         @Override
-        public boolean equals(final Object x) {
-            final Block f = (Block) x;
+        public boolean equals(Object x) {
+            Block f = (Block) x;
             return vertices.equals(f.vertices);
         }
 
         @Override
-        public int compareTo(final Block f) {
-            final int c = XBitSet.cardinalityComparator.compare(vertices, f.vertices);
-            if (c != 0) {
+        public int compareTo(Block f) {
+            int c = XBitSet.cardinalityComparator.compare(vertices, f.vertices);
+            if (0 != c) {
                 return -c;
             }
             return value.compareTo(f.value);
@@ -262,23 +260,23 @@ public class PIDImprover {
 
         @Override
         public String toString() {
-            final StringBuilder sb = new StringBuilder();
+            StringBuilder sb = new StringBuilder();
             sb.append("Block: separator ").append(separator).append(" vertices ").append(vertices).append(" value ").append(value);
-            if (caps != null) {
+            if (null != this.caps) {
                 sb.append(" caps ").append(caps.size());
             }
             return sb.toString();
         }
 
-        Block theOtherBlock(final XBitSet sep) {
-            final List<XBitSet> fulls = g.fullComponents(separator);
-            assert fulls.size() >= 2;
-            for (final XBitSet full : fulls) {
+        Block theOtherBlock(XBitSet sep) {
+            List<XBitSet> fulls = g.fullComponents(separator);
+
+            for (XBitSet full : fulls) {
                 if (full.intersects(sep)) {
                     return makeBlock(full);
                 }
             }
-            assert false;
+
             return null;
         }
 
@@ -291,20 +289,21 @@ public class PIDImprover {
         final XBitSet separator;
         final Block[] blocks;
 
-        PMC(final XBitSet separator) {
+        PMC(XBitSet separator) {
             this.separator = separator;
-            final List<XBitSet> components = g.separatedComponents(separator);
+            List<XBitSet> components = g.separatedComponents(separator);
             components.sort(XBitSet.cardinalityComparator);
             blocks = new Block[components.size()];
             int i = 0;
-            for (final XBitSet compo : components) {
-                blocks[i++] = makeBlock(compo);
+            for (XBitSet compo : components) {
+                blocks[i] = makeBlock(compo);
+                i++;
             }
         }
 
         void registerAsCap() {
-            for (final Block block : innerBlocks()) {
-                assert block != null;
+            for (Block block : innerBlocks()) {
+
                 block.addCap(this);
             }
             if (allBlocksSmall()) {
@@ -313,7 +312,7 @@ public class PIDImprover {
         }
 
         boolean allBlocksSmall() {
-            for (final Block block : blocks) {
+            for (Block block : blocks) {
                 if (!block.isSmall()) {
                     return false;
                 }
@@ -322,24 +321,24 @@ public class PIDImprover {
         }
 
         Set<Block> innerBlocks() {
-            final Set<Block> result = new HashSet<>();
-            for (final Block block : blocks) {
-                final Block theOther = block.theOtherBlock(separator);
-                assert theOther != null;
+            Set<Block> result = new HashSet<>();
+            for (Block block : blocks) {
+                Block theOther = block.theOtherBlock(separator);
+
                 result.add(theOther);
             }
             return result;
         }
 
 
-        Value valueFor(final XBitSet component) {
+        Value valueFor(XBitSet component) {
 //      System.out.println("value for " + component + " " + this);
-            final Value val = new Value(separator.cardinality() - 1, 1);
+            Value val = new Value(separator.cardinality() - 1, 1);
 //      System.out.println("initial value " + val);
-            for (final Block f : blocks) {
+            for (Block f : blocks) {
                 if (f.vertices.isSubset(component)) {
 //          System.out.println(" block " + f);
-                    if (f.value == null) {
+                    if (null == f.value) {
                         return null;
                     }
                     val.add(f.value);

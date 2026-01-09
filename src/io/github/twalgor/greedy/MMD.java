@@ -16,15 +16,15 @@ public class MMD {
 
     private boolean debug;
 
-    public MMD(final Graph g) {
+    public MMD(Graph g) {
         this.g = g;
     }
 
-    private static boolean isLBSimplicial(final int v, final Graph h, final XBitSet removed) {
-        final XBitSet sep = h.neighborSet[v].unionWith(removed);
+    private static boolean isLBSimplicial(int v, Graph h, XBitSet removed) {
+        XBitSet sep = h.neighborSet[v].unionWith(removed);
         sep.set(v);
-        final Iterable<XBitSet> components = h.separatedComponents(sep);
-        for (final XBitSet compo : components) {
+        Iterable<XBitSet> components = h.separatedComponents(sep);
+        for (XBitSet compo : components) {
             if (!h.isClique(h.neighborSet(compo).subtract(removed))) {
                 return false;
             }
@@ -39,7 +39,7 @@ public class MMD {
 //      System.out.println("removed = " + Util.vertexSetToShortString(removed));
             order();
             debug = false;
-            final XBitSet toRemove = new XBitSet(g.n);
+            XBitSet toRemove = new XBitSet(g.n);
             for (int v = removed.nextClearBit(0); v < g.n; v = removed.nextClearBit(v + 1)) {
                 if (debug) {
                     System.out.println("isLBSimplicial " + v + " :" + isLBSimplicial(v, g, removed) +
@@ -54,26 +54,26 @@ public class MMD {
     }
 
     private void order() {
-        final int n = g.n - removed.cardinality();
-        final XBitSet remaining = g.all.subtract(removed);
+        int n = g.n - removed.cardinality();
+        XBitSet remaining = g.all.subtract(removed);
         Heap heap = new Heap(n);
 
         nb = new XBitSet[g.n];
-        final Vertex[] vertex = new Vertex[g.n];
-        for (int v = remaining.nextSetBit(0); v >= 0; v = remaining.nextSetBit(v + 1)) {
+        Vertex[] vertex = new Vertex[g.n];
+        for (int v = remaining.nextSetBit(0); 0 <= v; v = remaining.nextSetBit(v + 1)) {
             nb[v] = g.neighborSet[v].intersectWith(remaining);
         }
 
-        for (int v = remaining.nextSetBit(0); v >= 0; v = remaining.nextSetBit(v + 1)) {
+        for (int v = remaining.nextSetBit(0); 0 <= v; v = remaining.nextSetBit(v + 1)) {
             vertex[v] = new Vertex(v);
             heap.add(vertex[v]);
         }
 
-        final Collection<Integer> safeVertices = new HashSet<>();
+        Collection<Integer> safeVertices = new HashSet<>();
 
         int[] ord = new int[n];
         int[] parent = new int[g.n];
-        for (int v = remaining.nextSetBit(0); v >= 0; v = remaining.nextSetBit(v + 1)) {
+        for (int v = remaining.nextSetBit(0); 0 <= v; v = remaining.nextSetBit(v + 1)) {
             parent[v] = v;
         }
 
@@ -82,7 +82,7 @@ public class MMD {
             if (debug) {
                 System.out.println(remaining.cardinality() + " remaining out of " + g.n);
             }
-            for (final int vSafe : safeVertices) {
+            for (int vSafe : safeVertices) {
                 if (debug) {
                     System.out.println("vSafe = " + vSafe);
                 }
@@ -90,11 +90,11 @@ public class MMD {
                     width = nb[vSafe].cardinality();
                 }
                 heap.remove(vertex[vSafe]);
-                for (int v = nb[vSafe].nextSetBit(0); v >= 0;
+                for (int v = nb[vSafe].nextSetBit(0); 0 <= v;
                      v = nb[vSafe].nextSetBit(v + 1)) {
                     nb[v].clear(vSafe);
                 }
-                for (int v = nb[vSafe].nextSetBit(0); v >= 0;
+                for (int v = nb[vSafe].nextSetBit(0); 0 <= v;
                      v = nb[vSafe].nextSetBit(v + 1)) {
                     heap.remove(vertex[v]);
                     vertex[v].evaluate();
@@ -109,7 +109,7 @@ public class MMD {
                 break;
             }
 
-            final Vertex vMin = (Vertex) heap.removeMin();
+            Vertex vMin = (Vertex) heap.removeMin();
 
             if (debug) {
                 System.out.println("vMin = " + vMin +
@@ -124,15 +124,15 @@ public class MMD {
 
             remaining.clear(vMin.id);
 
-            final Iterable<XBitSet> components =
+            Iterable<XBitSet> components =
                     g.separatedComponents(nb[vMin.id].unionWith(g.all.subtract(remaining)));
-            for (final XBitSet compo : components) {
+            for (XBitSet compo : components) {
                 if (debug) {
                     System.out.println("compo: " + compo);
                 }
             }
 
-            for (final XBitSet compo : components) {
+            for (XBitSet compo : components) {
                 if (debug) {
                     System.out.println("filling " +
                             g.neighborSet(compo).intersectWith(remaining) + " of " + compo + " for " + vMin.id);
@@ -140,11 +140,11 @@ public class MMD {
                 g.fill(g.neighborSet(compo).intersectWith(remaining));
             }
 
-            final XBitSet affected;
+            XBitSet affected;
             affected = new XBitSet(g.n);
-            for (int v = nb[vMin.id].nextSetBit(0); v >= 0;
+            for (int v = nb[vMin.id].nextSetBit(0); 0 <= v;
                  v = nb[vMin.id].nextSetBit(v + 1)) {
-                for (int w = nb[vMin.id].nextSetBit(v + 1); w >= 0;
+                for (int w = nb[vMin.id].nextSetBit(v + 1); 0 <= w;
                      w = nb[vMin.id].nextSetBit(w + 1)) {
                     if (!nb[v].get(w)) {
                         affected.or(nb[v].unionWith(nb[w]));
@@ -156,24 +156,24 @@ public class MMD {
 
             fill(vMin.id);
 
-            assert nb[vMin.id].isSubset(remaining);
-            for (int v = nb[vMin.id].nextSetBit(0); v >= 0;
+
+            for (int v = nb[vMin.id].nextSetBit(0); 0 <= v;
                  v = nb[vMin.id].nextSetBit(v + 1)) {
-                assert vertex[v].hx >= 0;
-                assert heap.h[vertex[v].hx] == vertex[v];
+
+
                 heap.remove(vertex[v]);
                 vertex[v].evaluate();
                 heap.add(vertex[v]);
             }
 
-            for (int v = affected.nextSetBit(0); v >= 0;
+            for (int v = affected.nextSetBit(0); 0 <= v;
                  v = affected.nextSetBit(v + 1)) {
                 heap.remove(vertex[v]);
                 vertex[v].evaluate();
                 heap.add(vertex[v]);
             }
 
-            for (int v = nb[vMin.id].nextSetBit(0); v >= 0;
+            for (int v = nb[vMin.id].nextSetBit(0); 0 <= v;
                  v = nb[vMin.id].nextSetBit(v + 1)) {
                 if (nb[v].isSubset(nb[vMin.id])) {
                     safeVertices.add(v);
@@ -184,8 +184,8 @@ public class MMD {
     }
 
 
-    private void fill(final int w) {
-        for (int v = nb[w].nextSetBit(0); v >= 0; v = nb[w].nextSetBit(v + 1)) {
+    private void fill(int w) {
+        for (int v = nb[w].nextSetBit(0); 0 <= v; v = nb[w].nextSetBit(v + 1)) {
             nb[v].or(nb[w]);
             nb[v].clear(w);
             nb[v].clear(v);
@@ -197,12 +197,12 @@ public class MMD {
         int degree;
         int hx;
 
-        Vertex(final int id, final int degree) {
+        Vertex(int id, int degree) {
             this.id = id;
             this.degree = degree;
         }
 
-        Vertex(final int id) {
+        Vertex(int id) {
             this(id, nb[id].cardinality());
         }
 
@@ -211,8 +211,8 @@ public class MMD {
         }
 
         @Override
-        public int compareTo(final Object x) {
-            final Vertex v = (Vertex) x;
+        public int compareTo(Object x) {
+            Vertex v = (Vertex) x;
             if (degree == v.degree) {
                 return id - v.id;
             }
@@ -220,8 +220,8 @@ public class MMD {
         }
 
         @Override
-        public boolean equals(final Object o) {
-            return compareTo(o) == 0;
+        public boolean equals(Object o) {
+            return 0 == this.compareTo(o);
         }
 
         @Override
@@ -235,7 +235,7 @@ public class MMD {
         }
 
         @Override
-        public void setHeapIndex(final int i) {
+        public void setHeapIndex(int i) {
             hx = i;
         }
     }

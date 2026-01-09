@@ -70,7 +70,7 @@ public class TreeDecomposition {
      * @param width the intended width
      * @param g     the graph decomposed
      */
-    public TreeDecomposition(final int nb, final int width, final Graph g) {
+    public TreeDecomposition(int nb, int width, Graph g) {
         this.nb = nb;
         this.width = width;
         this.g = g;
@@ -89,7 +89,7 @@ public class TreeDecomposition {
      * -1 if none such index exists
      */
 
-    private static int indexOf(final int x, final int[] a) {
+    private static int indexOf(int x, int[] a) {
         return indexOf(x, a, a.length);
     }
 
@@ -104,7 +104,7 @@ public class TreeDecomposition {
      * @return {@code i} such that {@code a[i] == x} and
      * 0 <= i <= n; -1 if none such index exists
      */
-    private static int indexOf(final int x, final int[] a, final int n) {
+    private static int indexOf(int x, int[] a, int n) {
         for (int i = 0; i < n; i++) {
             if (x == a[i]) {
                 return i;
@@ -118,12 +118,12 @@ public class TreeDecomposition {
      *
      * @param bag int array representing the bag to be added
      */
-    public int addBag(final int[] bag) {
+    public int addBag(int[] bag) {
         nb++;
         if (debug) {
             System.out.print(nb + "th bag:");
         }
-        for (final int j : bag) {
+        for (int j : bag) {
             if (debug) {
                 System.out.print(" " + j);
             }
@@ -136,7 +136,7 @@ public class TreeDecomposition {
         degree = Arrays.copyOf(degree, nb + 1);
         neighbor = Arrays.copyOf(neighbor, nb + 1);
         neighbor[nb] = new int[0];
-        if (bagSets != null) {
+        if (null != this.bagSets) {
             bagSets = Arrays.copyOf(bagSets, nb + 1);
             bagSets[nb] = new XBitSet(bag);
         }
@@ -154,7 +154,7 @@ public class TreeDecomposition {
      * @param i index of one bag of the edge
      * @param j index of the other bag of the edge
      */
-    public void addEdge(final int i, final int j) {
+    public void addEdge(int i, int j) {
         if (debug) {
             System.out.println("add deomposition edge (" + i + "," + j + ")");
         }
@@ -168,11 +168,11 @@ public class TreeDecomposition {
      * @param i index of the bag of which the neighbor list is updated
      * @param j index of the bag to be added to {@code neighbor[i]}
      */
-    private void addHalfEdge(final int i, final int j) {
-        if (neighbor[i] == null) {
+    private void addHalfEdge(int i, int j) {
+        if (null == this.neighbor[i]) {
             degree[i] = 1;
             neighbor[i] = new int[]{j};
-        } else if (indexOf(j, neighbor[i]) < 0) {
+        } else if (0 > TreeDecomposition.indexOf(j, this.neighbor[i])) {
             degree[i]++;
             neighbor[i] = Arrays.copyOf(neighbor[i], degree[i]);
             neighbor[i][degree[i] - 1] = j;
@@ -200,13 +200,13 @@ public class TreeDecomposition {
             System.out.println("too Large bag ");
             error = true;
         }
-        final int v = missinVertex();
-        if (v >= 0) {
+        int v = missinVertex();
+        if (0 <= v) {
             System.out.println("a vertex " + v + " missing ");
             error = true;
         }
-        final int[] edge = missingEdge();
-        if (edge != null) {
+        int[] edge = missingEdge();
+        if (null != edge) {
             System.out.println("an edge " + Arrays.toString(edge) + " is missing ");
             error = true;
         }
@@ -230,7 +230,7 @@ public class TreeDecomposition {
      */
 
     private boolean isConnected() {
-        final boolean[] mark = new boolean[nb + 1];
+        boolean[] mark = new boolean[nb + 1];
         depthFirst(1, mark);
         for (int i = 1; i <= nb; i++) {
             if (!mark[i]) {
@@ -240,10 +240,10 @@ public class TreeDecomposition {
         return true;
     }
 
-    private void depthFirst(final int i, final boolean[] mark) {
+    private void depthFirst(int i, boolean[] mark) {
         mark[i] = true;
         for (int a = 0; a < degree[i]; a++) {
-            final int j = neighbor[i][a];
+            int j = neighbor[i][a];
             if (!mark[j]) {
                 depthFirst(j, mark);
             }
@@ -259,22 +259,22 @@ public class TreeDecomposition {
      */
 
     private boolean isCyclic() {
-        final boolean[] mark = new boolean[nb + 1];
+        boolean[] mark = new boolean[nb + 1];
         return isCyclic(1, mark, 0);
     }
 
-    private boolean isCyclic(final int i, final boolean[] mark,
-                             final int parent) {
+    private boolean isCyclic(int i, boolean[] mark,
+                             int parent) {
         mark[i] = true;
         for (int a = 0; a < degree[i]; a++) {
-            final int j = neighbor[i][a];
+            int j = neighbor[i][a];
             if (j == parent) {
                 continue;
             }
             if (mark[j]) {
                 return true;
             } else {
-                final boolean b = isCyclic(j, mark, i);
+                boolean b = isCyclic(j, mark, i);
                 if (b) return true;
             }
         }
@@ -321,9 +321,9 @@ public class TreeDecomposition {
      * @return {@cod true} if vertex {@code v} appears in
      * some bag
      */
-    private boolean appears(final int v) {
+    private boolean appears(int v) {
         for (int i = 1; i <= nb; i++) {
-            if (indexOf(v, bags[i]) >= 0) {
+            if (0 <= TreeDecomposition.indexOf(v, this.bags[i])) {
                 return true;
             }
         }
@@ -339,7 +339,7 @@ public class TreeDecomposition {
      */
     private int[] missingEdge() {
         for (int i = 0; i < g.n; i++) {
-            for (int h = g.neighborSet[i].nextSetBit(0); h >= 0;
+            for (int h = g.neighborSet[i].nextSetBit(0); 0 <= h;
                  h = g.neighborSet[i].nextSetBit(h + 1)) {
                 if (!appears(i, h)) {
                     return new int[]{i, h};
@@ -358,10 +358,10 @@ public class TreeDecomposition {
      * @return {@code true} if this edge appears in some bag;
      * {@code false} otherwise
      */
-    private boolean appears(final int u, final int v) {
+    private boolean appears(int u, int v) {
         for (int i = 1; i <= nb; i++) {
-            if (indexOf(u, bags[i]) >= 0 &&
-                    indexOf(v, bags[i]) >= 0) {
+            if (0 <= TreeDecomposition.indexOf(u, this.bags[i]) &&
+                    0 <= TreeDecomposition.indexOf(v, this.bags[i])) {
                 return true;
             }
         }
@@ -394,18 +394,18 @@ public class TreeDecomposition {
      * @return {@code true} it the connectivity condition is violated
      * for vertex {@code v}
      */
-    private boolean violatesConnectivity(final int v) {
-        final boolean[] mark = new boolean[nb + 1];
+    private boolean violatesConnectivity(int v) {
+        boolean[] mark = new boolean[nb + 1];
 
         for (int i = 1; i <= nb; i++) {
-            if (indexOf(v, bags[i]) >= 0) {
+            if (0 <= TreeDecomposition.indexOf(v, this.bags[i])) {
                 markFrom(i, v, mark);
                 break;
             }
         }
 
         for (int i = 1; i <= nb; i++) {
-            if (!mark[i] && indexOf(v, bags[i]) >= 0) {
+            if (!mark[i] && 0 <= TreeDecomposition.indexOf(v, this.bags[i])) {
                 return true;
             }
         }
@@ -422,15 +422,15 @@ public class TreeDecomposition {
      * @param mark boolean array recording the marks:
      *             {@code mark[v]} represents if vertex {@code v} is marked
      */
-    private void markFrom(final int i, final int v, final boolean[] mark) {
+    private void markFrom(int i, int v, boolean[] mark) {
         if (mark[i]) {
             return;
         }
         mark[i] = true;
 
         for (int j = 0; j < degree[i]; j++) {
-            final int h = neighbor[i][j];
-            if (indexOf(v, bags[h]) >= 0) {
+            int h = neighbor[i][j];
+            if (0 <= TreeDecomposition.indexOf(v, this.bags[h])) {
                 markFrom(h, v, mark);
             }
         }
@@ -456,7 +456,7 @@ public class TreeDecomposition {
      * @return the set of bags
      */
     public Set<XBitSet> setOfBags() {
-        final Set<XBitSet> bagSet = new HashSet<>();
+        Set<XBitSet> bagSet = new HashSet<>();
         for (int b = 1; b <= nb; b++) {
             bagSet.add(new XBitSet(bags[b]));
         }
@@ -470,7 +470,7 @@ public class TreeDecomposition {
      * @return the tree as a graph
      */
     public Graph toTree() {
-        final Graph t = new Graph(nb + 1);
+        Graph t = new Graph(nb + 1);
         t.neighborSet[0] = new XBitSet();
         for (int b = 1; b <= nb; b++) {
             t.neighborSet[b] = new XBitSet(neighbor[b]);
@@ -484,7 +484,7 @@ public class TreeDecomposition {
      * @param b bag index
      * @return the bag at index b
      */
-    public XBitSet bagAt(final int b) {
+    public XBitSet bagAt(int b) {
         return new XBitSet(bags[b]);
     }
 
@@ -494,9 +494,9 @@ public class TreeDecomposition {
      * @param ns index set
      * @return the union as a bit set
      */
-    public XBitSet unionBags(final XBitSet ns) {
-        final XBitSet union = new XBitSet();
-        for (int b = ns.nextSetBit(0); b >= 0; b = ns.nextSetBit(b + 1)) {
+    public XBitSet unionBags(XBitSet ns) {
+        XBitSet union = new XBitSet();
+        for (int b = ns.nextSetBit(0); 0 <= b; b = ns.nextSetBit(b + 1)) {
             union.or(new XBitSet(bags[b]));
         }
         return union;

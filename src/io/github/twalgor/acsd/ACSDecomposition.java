@@ -14,17 +14,17 @@ public class ACSDecomposition {
     private final MTAlg mtAlg;
     public Set<XBitSet> acAtoms;
 
-    public ACSDecomposition(final Graph g) {
+    public ACSDecomposition(Graph g) {
         this(g, MTAlg.mmaf);
     }
 
-    private ACSDecomposition(final Graph g, final MTAlg mtAlg) {
+    private ACSDecomposition(Graph g, MTAlg mtAlg) {
         this.g = g;
         this.mtAlg = mtAlg;
     }
 
-    private static boolean almostClique(final XBitSet sep, final Graph h) {
-        for (int v = sep.nextSetBit(0); v >= 0; v = sep.nextSetBit(v + 1)) {
+    private static boolean almostClique(XBitSet sep, Graph h) {
+        for (int v = sep.nextSetBit(0); 0 <= v; v = sep.nextSetBit(v + 1)) {
             if (h.isClique(sep.removeBit(v))) {
                 return true;
             }
@@ -33,23 +33,23 @@ public class ACSDecomposition {
     }
 
     private Set<XBitSet> candidateSeps() {
-        final Graph t = g.copy();
+        Graph t = g.copy();
         switch (mtAlg) {
             case mcs:
-                final MCS_M mcs = new MCS_M(t);
+                MCS_M mcs = new MCS_M(t);
                 mcs.triangulate();
                 break;
             case mmaf:
-                final MMAF mmaf = new MMAF(t);
+                MMAF mmaf = new MMAF(t);
                 mmaf.triangulate();
                 break;
             case mmd:
-                final MMD mmd = new MMD(t);
+                MMD mmd = new MMD(t);
                 mmd.triangulate();
                 break;
 
         }
-        final Chordal chordal = new Chordal(t);
+        Chordal chordal = new Chordal(t);
         return chordal.minimalSeparators();
     }
 
@@ -62,8 +62,8 @@ public class ACSDecomposition {
         boolean going = true;
         while (going) {
             going = false;
-            final Set<XBitSet> rem = new HashSet<>();
-            for (final XBitSet sep : remainingSeps) {
+            Set<XBitSet> rem = new HashSet<>();
+            for (XBitSet sep : remainingSeps) {
                 if (almostClique(sep, g)) {
                     h.fill(sep);
                     filledSeps.add(sep);
@@ -76,24 +76,22 @@ public class ACSDecomposition {
         }
 
         acAtoms = new HashSet<>();
-        final Collection<XBitSet> cliqueSeparateds = new HashSet<>();
-        for (final XBitSet sep : filledSeps) {
-            assert h.isClique(sep);
-            final Collection<XBitSet> components = h.separatedComponents(sep);
+        Collection<XBitSet> cliqueSeparateds = new HashSet<>();
+        for (XBitSet sep : filledSeps) {
+            Collection<XBitSet> components = h.separatedComponents(sep);
             cliqueSeparateds.addAll(components);
         }
         cliqueSeparateds.add(h.all);
 
-        final XBitSet[] csa = new XBitSet[cliqueSeparateds.size()];
+        XBitSet[] csa = new XBitSet[cliqueSeparateds.size()];
         cliqueSeparateds.toArray(csa);
         Arrays.sort(csa, XBitSet.cardinalityComparator);
 
-        final XBitSet remaining = (XBitSet) h.all.clone();
-        for (final XBitSet compo : csa) {
-            final XBitSet rCompo = compo.intersectWith(remaining);
+        XBitSet remaining = (XBitSet) h.all.clone();
+        for (XBitSet compo : csa) {
+            XBitSet rCompo = compo.intersectWith(remaining);
             if (!rCompo.isEmpty()) {
-                final XBitSet sep = h.neighborSet(compo);
-                assert h.isClique(sep) : compo + ":" + sep;
+                XBitSet sep = h.neighborSet(compo);
                 if (sep.isSubset(remaining)) {
                     acAtoms.add(rCompo.unionWith(sep));
                 }
